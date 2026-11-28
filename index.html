@@ -7209,7 +7209,7 @@ const labels={materials_master:'Materials',challan_entry:'Challan Entry',stock:'
 const nav=document.querySelector('.btc-shell-sidebar');if(nav){
  const navItem=(k,icon,title)=>'<button type="button" class="btc-side-link" data-module="'+k+'"><span>'+icon+'</span><span class="btc-nav-text">'+title+'</span></button>';
  nav.innerHTML='<div class="btc-brand" onclick="show(\'overview\')" style="cursor:pointer;" title="MB-Billing ERP"><span class="btc-brand-icon">₹</span><span>MB-Billing<span id="mbLiveSyncBadge" class="mb-sync-dot" data-status="saved" title="Google Sheets Connected"></span><small>Project & Billing ERP</small></span></div><div class="btc-nav-label">BILLING WORKSPACE</div>'+
- [['overview','▦','Overview'],['bill','📝','Billing'],['stock','📋','Stock Register'],['challan_entry','📑','Challan Entry'],['materials_master','🧪','Materials Master'],['projects','▣','Projects'],['aboutproject','ⓘ','About Project'],['dlp','📋','Out of DLP'],['contractorprojects','📑','Contractor Ledger'],['contacts','👥','Contractors'],['vendors','🧾','Bill Ledger Register'],['reports','🏛️','Master Ledger Suite'],['settings','⚙','Settings & Backup']].map(x=>navItem(...x)).join('');
+ [['overview','▦','Overview'],['bill','📝','Billing'],['stock','📋','Stock Register'],['challan_entry','📑','Challan Entry'],['masteritems','▦','Master Items'],['materials_master','🧪','Materials Master'],['projects','▣','Projects'],['aboutproject','ⓘ','About Project'],['dlp','📋','Out of DLP'],['contractorprojects','📑','Contractor Ledger'],['contacts','👥','Contractors'],['vendors','🧾','Bill Ledger Register'],['reports','🏛️','Master Ledger Suite'],['settings','⚙','Settings & Backup']].map(x=>navItem(...x)).join('');
 }
 const tabs=document.querySelector('.btc-shell-tabs');if(tabs)tabs.innerHTML=['overview','vendors','expenses','advances','payments','approvals','reports'].map(k=>'<button type="button" data-module="'+k+'">'+labels[k]+'</button>').join('');
 const originalNodes=[document.querySelector('.btc-dashboard-cards'),document.querySelector('.toolbar'),document.querySelector('.entry'),document.querySelector('.btc-print-heading'),document.getElementById('pages')];
@@ -7231,11 +7231,10 @@ window.btcUpdateTopNavbar = function(name){
   const currentActive = name || 'bill';
 
   const menuItems = [
-    { id: 'bill', label: 'Billing Form', icon: '📋' },
-    { id: 'mb', label: 'Measurement Book (MB)', icon: '▤' },
-    { id: 'materials', label: 'Material Statement & S.Fee', icon: '▥', badge: 'Project' },
-    { id: 'items', label: 'BOQ', icon: '📦' },
-    { id: 'masteritems', label: 'Master Items', icon: '▦' }
+    { id: 'bill', label: 'Bill Form', icon: '📋' },
+    { id: 'mb', label: 'MB', icon: '▤' },
+    { id: 'materials', label: 'Material & S.Fee', icon: '▥', badge: 'Project' },
+    { id: 'items', label: 'Project Items', icon: '📦' }
   ];
 
   let rightActionHtml = '';
