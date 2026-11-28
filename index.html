@@ -13019,16 +13019,10 @@ div.scroll:has(table.btc-excel-table) {
       '<div style="font-size:12px;color:#64748b;">Rate Basis: <b>SOR ' + h(currentYear) + '</b></div>' +
     '</div>';
 
-    // S.FEE (10%) MATERIAL APPLICABILITY DROPDOWN (no-print)
-    const sFeeSelectedCount = Object.values(sFeeCfg || {}).filter(Boolean).length;
-    html += '<details class="no-print" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,51,102,0.04);">' +
-      '<summary style="cursor:pointer;font-size:12.5px;font-weight:750;color:#003366;display:flex;align-items:center;justify-content:space-between;list-style:none;user-select:none;">' +
-        '<span>⚙️ S.Fee (10%) Material Options <span style="font-size:11px;background:#e8f0fe;color:#003366;padding:2px 8px;border-radius:10px;margin-left:6px;">' + sFeeSelectedCount + '/8 Selected</span></span>' +
-        '<span style="font-size:11px;color:#64748b;font-weight:600;">Click to configure ▾</span>' +
-      '</summary>' +
-      '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">' +
-        '<div>' +
+    // S.FEE (10%) MATERIAL APPLICABILITY COMPACT STRIP (no-print)
+    html += '<div class="no-print" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-bottom:12px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+        '<span style="font-size:12px;font-weight:750;color:#0f172a;">⚙️ S.Fee (10%) Applicable Materials:</span>' +
           '<h3 style="margin:0;font-size:15px;font-weight:800;color:#003366;display:flex;align-items:center;gap:6px;">' +
             '<span>⚙️ S.Fee (10%) Material Applicability Options (सामग्री चयन विकल्प):</span>' +
             '<span style="font-size:11px;background:#e8f0fe;color:#003366;padding:2px 8px;border-radius:10px;font-weight:750;border:1px solid #bfdbfe;">Auto-Sync to Form-35</span>' +
@@ -13078,7 +13072,7 @@ div.scroll:has(table.btc-excel-table) {
           '<span>🪨 Other Minerals (Filler, Screening)</span>' +
         '</label>' +
       '</div>' +
-    '</div></details>';
+    '</div>';
 
     // Clean Printable Statement Container (Official PWD Design)
     html += '<div class="btc-printable-statement" style="background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;padding:24px 28px;box-shadow:0 1px 4px rgba(0,0,0,0.06);max-width:1150px;margin:0 auto;box-sizing:border-box;">' +
@@ -13162,7 +13156,7 @@ div.scroll:has(table.btc-excel-table) {
             '<td style="padding:8px 10px;border:1px solid #e2e8f0;color:#1e293b;font-weight:600;">' + h(m.mat) + '</td>' +
             '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#92400e' : '#1e40af') + ';padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;white-space:nowrap;">' + qtyVal.toFixed(3) + ' <span style="font-size:10px;color:#64748b;">' + unit + '</span></td>' +
             '<td style="text-align:right;color:#475569;font-weight:700;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + rateDisplay + '</td>' +
-            '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#94a3b8' : '#15803d') + ';padding:8px 10px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + amtDisplay + '</td>' +
+            '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#94a3b8' : (isSFee ? '#15803d' : '#64748b')) + ';padding:8px 10px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + amtDisplay + '</td>' +
           '</tr>';
         });
       });
