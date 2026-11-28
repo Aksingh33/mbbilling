@@ -3602,6 +3602,42 @@ body {
   }
 }
 </style>
+<style id="btc-final-a4-print-fix">
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    zoom: 1 !important;
+    transform: none !important;
+  }
+  body:not(.btc-print-materials-active) .btc-shell-main {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body:not(.btc-print-materials-active) #pages {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body:not(.btc-print-materials-active) #pages > .paper {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 297mm !important;
+    margin: 0 !important;
+    padding: 10mm 12mm 8mm !important;
+    box-sizing: border-box !important;
+  }
+}
+</style>
 </head><body>
 <!-- WAITING OVERLAY -->
 <div id="btcDbLoadingOverlay" class="no-print" style="position:fixed;inset:0;background:#ffffff;z-index:99999999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#003366;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;transition:opacity 0.3s ease;">
