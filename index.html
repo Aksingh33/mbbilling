@@ -12950,18 +12950,21 @@ div.scroll:has(table.btc-excel-table) {
 
     // 3. Past bills finalized deductions
     let prevChipsCFT = 0, prevBitumenKG = 0, prevLocalSandCFT = 0, prevRedSandCFT = 0, prevBricksNos = 0;
+    const isFinalBill = (curState.details?.billStage === 'final' || /final/i.test(String(curState.details?.billserial || '')));
     const curBillKey = String(curState.roadProject || road.code) + ':' + String(curState.details?.billserial || '1');
-    (stock.deductions || []).forEach(function(ded){
-      if(ded.deductionKey === curBillKey) return;
-      const matchName = String(ded.contractor||'').trim().toLowerCase();
-      if(matchName && (matchName.includes(cName) || cName.includes(matchName))){
-        prevChipsCFT += Number(ded.stoneChipsCFT || 0);
-        prevBitumenKG += Number(ded.bitumenKG || 0);
-        prevLocalSandCFT += Number(ded.localSandCFT || 0);
-        prevRedSandCFT += Number(ded.redSandCFT || 0);
-        prevBricksNos += Number(ded.bricksNos || 0);
-      }
-    });
+    if(!isFinalBill){
+      (stock.deductions || []).forEach(function(ded){
+        if(ded.deductionKey === curBillKey) return;
+        const matchName = String(ded.contractor||'').trim().toLowerCase();
+        if(matchName && (matchName.includes(cName) || cName.includes(matchName))){
+          prevChipsCFT += Number(ded.stoneChipsCFT || 0);
+          prevBitumenKG += Number(ded.bitumenKG || 0);
+          prevLocalSandCFT += Number(ded.localSandCFT || 0);
+          prevRedSandCFT += Number(ded.redSandCFT || 0);
+          prevBricksNos += Number(ded.bricksNos || 0);
+        }
+      });
+    }
 
     const balChipsCFT = Math.round((supChipsCFT - (curChipsCFT + prevChipsCFT)) * 100) / 100;
     const balBitumenKG = Math.round((supBitumenKG - (curBitumenKG + prevBitumenKG)) * 100) / 100;
