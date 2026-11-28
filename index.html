@@ -6383,7 +6383,7 @@ window.btcSyncTopProjectBar = function(){
     nameEl.textContent = 'No Project Selected — Search above to select a project';
     nameEl.style.color = '#dc2626';
     nameEl.style.textAlign = 'center';
-    metaEl.innerHTML = '<span style="color:#64748b;font-size:12.5px;">ऊपर सर्च बॉक्स से कार्य चुनें (Search and select project above)</span>';
+    metaEl.innerHTML = '';
     metaEl.style.textAlign = 'center';
     return;
   }
@@ -7294,7 +7294,7 @@ function records(k){return k==='masteritems'?(db.items||[]):(db[k]||[])}
 function sum(k,status){return records(k).filter(r=>!status||r.status===status).reduce((a,r)=>a+(Number(r.amount)||0),0)}
 function overview(){const exp=sum('expenses'),bills=sum('vendors'),pending=sum('approvals','Pending'),due=sum('payments','Pending');const cards=[['Total Expenses',fmt(exp),records('expenses').length+' entries'],['Contractor Bills',fmt(bills),records('vendors').length+' bills'],['Pending Approvals',fmt(pending),records('approvals').filter(r=>r.status==='Pending').length+' requests'],['Pending Payments',fmt(due),records('payments').filter(r=>r.status==='Pending').length+' payments']];
  let cat={};records('expenses').forEach(r=>cat[r.category||'Other']=(cat[r.category||'Other']||0)+(Number(r.amount)||0));const categories=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,6);const max=Math.max(1,...categories.map(x=>x[1]));
- return '<div class="btc-module-header"><div><h2>Expenses & Billing</h2><p>Overview of locally entered project and financial records</p></div><button class="btc-module-btn" data-module="bill">📝 Billing</button></div><div class="btc-module-grid">'+cards.map(([a,b,c])=>'<div class="btc-module-card"><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>').join('')+'</div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Expenses by Category</h3>'+(categories.length?'<div class="btc-bars">'+categories.map(([k,v])=>'<div class="btc-bar-item"><b>'+fmt(v)+'</b><div class="btc-bar" style="height:'+Math.max(3,Math.round(v/max*115))+'px"></div><span>'+h(k)+'</span></div>').join('')+'</div>':'<div class="btc-module-empty">Add expenses to display a chart</div>')+'</div><div class="btc-module-panel"><h3>Cash Flow</h3><p>Recorded inflow (received payments): <b>'+fmt(sum('payments','Received'))+'</b></p><p>Recorded expenses: <b>'+fmt(exp)+'</b></p><hr><p>Net: <b>'+fmt(sum('payments','Received')-exp)+'</b></p><p style="font-size:11px;color:#64748b">Based only on manually entered records, not bank transactions.</p></div></div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Recent Contractor Bills</h3>'+smallTable('vendors')+'</div><div class="btc-module-panel"><h3>Pending Payments</h3>'+smallTable('payments',true)+'</div></div>';
+ return '<div class="btc-module-header"><div><h2>Expenses & Billing</h2></div><button class="btc-module-btn" data-module="bill">📝 Billing</button></div><div class="btc-module-grid">'+cards.map(([a,b,c])=>'<div class="btc-module-card"><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>').join('')+'</div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Expenses by Category</h3>'+(categories.length?'<div class="btc-bars">'+categories.map(([k,v])=>'<div class="btc-bar-item"><b>'+fmt(v)+'</b><div class="btc-bar" style="height:'+Math.max(3,Math.round(v/max*115))+'px"></div><span>'+h(k)+'</span></div>').join('')+'</div>':'<div class="btc-module-empty">Add expenses to display a chart</div>')+'</div><div class="btc-module-panel"><h3>Cash Flow</h3><p>Recorded inflow (received payments): <b>'+fmt(sum('payments','Received'))+'</b></p><p>Recorded expenses: <b>'+fmt(exp)+'</b></p><hr><p>Net: <b>'+fmt(sum('payments','Received')-exp)+'</b></p><p style="font-size:11px;color:#64748b">Based only on manually entered records, not bank transactions.</p></div></div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Recent Contractor Bills</h3>'+smallTable('vendors')+'</div><div class="btc-module-panel"><h3>Pending Payments</h3>'+smallTable('payments',true)+'</div></div>';
 }
 function smallTable(k,pending=false){let r=records(k).filter(x=>!pending||x.status==='Pending').slice(-5).reverse();return r.length?'<div style="overflow:auto"><table class="btc-module-table"><thead><tr><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+r.map(x=>'<tr><td>'+h(x.name)+'</td><td>'+fmt(x.amount)+'</td><td>'+h(x.status)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="btc-module-empty">No records yet</div>'}
 function render(k){if(k==='stock'){if(typeof window.renderStockRegister==='function')window.renderStockRegister();return;}if(k==='materials_master'){if(typeof window.renderMaterialsMaster==='function')window.renderMaterialsMaster();return;}if(k==='challan_entry'){if(typeof window.renderChallanEntryModule==='function')window.renderChallanEntryModule();return;}if(k==='materials'){if(typeof renderMaterials==='function')renderMaterials();else if(typeof window.renderMaterials==='function')window.renderMaterials();return}if(k==='mb'){if(typeof renderMB==='function')renderMB();else if(typeof window.renderMB==='function')window.renderMB();return}if(k==='items'){renderProjectItems();return}if(k==='masteritems'){renderMasterItems();return}if(k==='aboutproject'){renderAboutProject();return}if(k==='dlp'){renderDLPView();return}if(k==='contractorprojects'){window.openContractorLedger();return}if(k==='contacts'){window.openContractorLedger();return}if(k==='vendors'){window.openBillWiseLedger();return}if(k==='overview'){shell.innerHTML='<div class="btc-billing-actions"><span>BTC Form-35 Bill</span><button type="button" id="btcBillingEdit">Edit Bill</button><button type="button" id="btcBillingPreview">Preview Bill</button><button type="button" id="btcBillingSave">Save Bill</button><button type="button" id="btcBillingPrint" class="primary">Print / Save PDF</button></div>'+overview();shell.querySelectorAll('[data-module]').forEach(x=>x.onclick=()=>show(x.dataset.module));document.getElementById('btcBillingEdit').onclick=()=>show('bill');document.getElementById('btcBillingPreview').onclick=()=>show('preview');document.getElementById('btcBillingSave').onclick=()=>{if(typeof openVerification==='function')openVerification('save');else window.save()};document.getElementById('btcBillingPrint').onclick=()=>window.printAndSave();return}if(k==='reports'){renderReports();return}if(k==='settings'){renderSettings();return}const d=definitions[k];if(!d)return;const arr=records(k);const columns=k==='projects'?[
@@ -9214,7 +9214,7 @@ function renderDLPView(){
   shell.innerHTML = '<div class="btc-module-header">' +
     '<div>' +
       '<h2>Out of DLP Roads (Pending Next Gen / Reconstruction)</h2>' +
-      '<p>These roads have completed their 5-Year DLP and have NOT yet been rebuilt or taken up in Routine Maintenance (Next Gen).</p>' +
+      '' +
     '</div>' +
     '<div style="display:flex;gap:8px;">' +
       '<button class="btc-module-btn secondary" id="btnDlpExportCsv">Export CSV</button>' +
@@ -12972,7 +12972,7 @@ div.scroll:has(table.btc-excel-table) {
             '<span style="font-size:11px;background:#e8f0fe;color:#003366;padding:2px 8px;border-radius:10px;font-weight:750;border:1px solid #bfdbfe;">Auto-Sync to Form-35</span>' +
           '</h3>' +
           '<p style="margin:3px 0 0;font-size:12px;color:#475569;">' +
-            'चुनिए कि किन-किन सामग्रियों (Materials) पर 10% S.Fee (स्वामित्व शुल्क / रॉयल्टी) लागू होगा। केवल चयनित सामग्रियों की राशि पर 10% सेस निकलेगा:' +
+            '' +
           '</p>' +
         '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
@@ -14742,7 +14742,7 @@ function renderStockRegister(){
           '<button type="button" class="btc-module-btn secondary" onclick="window.show?window.show(\'bill\'):show(\'bill\')" style="padding:6px 14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:6px;cursor:pointer;"><span style="font-size:16px;">←</span> Back to Bill Form</button>' +
           '<h2 style="margin:0;font-size:19px;color:#0f172a;font-weight:800;">🧪 Materials Master</h2>' +
         '</div>' +
-        '<p style="margin:4px 0 0;color:#64748b;font-size:12.5px;">Master list of construction materials, aggregate sizes, bitumen grades, and year-wise rates</p>' +
+        '' +
       '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
         '<span id="matMasterAutoSaveBadge" style="background:#dcfce7;color:#15803d;padding:5px 10px;border-radius:6px;font-weight:700;font-size:11.5px;border:1px solid #86efac;display:inline-flex;align-items:center;gap:5px;">● Instant Auto-Save Active</span>' +
@@ -14765,7 +14765,7 @@ function renderStockRegister(){
         yrOptions +
       '</select>' +
       '<button type="button" onclick="window.mbAddNewRateYear()" style="padding:6px 14px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:750;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">➕ Add New Year</button>' +
-      '<span style="font-size:12px;color:#64748b;margin-left:auto;">Editing rates for <b>SOR ' + h(activeYear) + '</b> · Automatically applied to matching projects</span>' +
+      '' +
     '</div>';
 
     // SECTION 1: MATERIALS TABLE
