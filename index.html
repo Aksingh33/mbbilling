@@ -9751,12 +9751,13 @@ window.renderDLPView = renderDLPView;
           if(!raw) return;
           const st = JSON.parse(raw);
           if(st && Array.isArray(st.bill)){
-            if(String(billId).startsWith('draft-')){
-              st.bill = [];
-              localStorage.setItem(rk, JSON.stringify(st));
-            }
+            st.bill = [];
+            localStorage.setItem(rk, JSON.stringify(st));
           }
         });
+        if(window.state && String(window.state.roadProject) === String(projectCode)){
+          window.state.bill = [];
+        }
       }
     } catch(e){}
     if(typeof window.renderReports === 'function') window.renderReports('bill');
@@ -10255,7 +10256,7 @@ window.renderDLPView = renderDLPView;
     let html = '<div class="btc-module-panel" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin-bottom:14px;">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">' +
         '<div>' +
-          '<h3 style="margin:0;font-size:16px;font-weight:800;color:#003366;">📋 Master Billing Register (सम्पूर्ण बिल खाता बही)</h3>' +
+          '<h3 style="margin:0;font-size:16px;font-weight:800;color:#003366;">📋 Master Billing Register</h3>' +
         '</div>' +
         '<div style="font-size:12.5px;color:#475569;font-weight:700;background:#f8fafc;padding:6px 12px;border-radius:6px;border:1px solid #e2e8f0;">' +
           'Showing: <span style="color:#003366;">' + filteredBills.length + ' of ' + allBills.length + ' Bills</span> | Gross: <span style="color:#0f172a;">' + inr(totalGross) + '</span> | Net: <span style="color:#15803d;">' + inr(totalNet) + '</span>' +
