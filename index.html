@@ -12699,6 +12699,7 @@ div.scroll:has(table.btc-excel-table) {
     if(cfg.materials && cfg.materials[matName] !== undefined){
       return !!cfg.materials[matName];
     }
+    if(/\b(steel|hysd|tmt|rebar|reinforcement|iron)\b/i.test(String(matName || ''))) return false;
     const cat = getMaterialCategoryKey(matName);
     return !!(cfg.categories && cfg.categories[cat]);
   }
