@@ -9788,11 +9788,11 @@ window.deleteMasterBill = function(billId, projectCode){
         }
       });
       if(projectCode){
-        ['btc35_road_' + projectCode, 'btc25_road_' + projectCode].forEach(rk => {
+        ['btc35_road_' + projectCode, 'btc25_road_' + projectCode, 'btc25_bill_v2'].forEach(rk => {
           const raw = localStorage.getItem(rk);
           if(!raw) return;
           const st = JSON.parse(raw);
-          if(st && Array.isArray(st.bill)){
+          if(st && Array.isArray(st.bill) && (rk !== 'btc25_bill_v2' || String(st.roadProject) === String(projectCode))){
             st.bill = [];
             localStorage.setItem(rk, JSON.stringify(st));
           }
@@ -9800,6 +9800,7 @@ window.deleteMasterBill = function(billId, projectCode){
         if(window.state && String(window.state.roadProject) === String(projectCode)){
           window.state.bill = [];
         }
+        if(typeof window.btcSetDirtyState === 'function') window.btcSetDirtyState(true);
       }
     } catch(e){}
     if(typeof window.renderReports === 'function') window.renderReports('bill');
