@@ -7290,7 +7290,7 @@ function show(name,back=false){
     }
   } catch(e){}
  const topProjBar=document.getElementById('btcTopProjectBar');
- if(topProjBar){topProjBar.style.display=(name==='bill'||name==='materials'||name==='mb'||name==='stock'||name==='challan_entry'||name==='items'||name==='masteritems'||name==='materials_master'||name==='dlp'||name==='reports'||name==='aboutproject'||name==='projects')?'block':'none';}
+ if(topProjBar){topProjBar.style.display=(name==='bill'||name==='materials'||name==='mb'||name==='stock'||name==='challan_entry'||name==='items'||name==='aboutproject')?'block':'none';}
  if(name==='bill'||name==='preview'){
   shell.style.display='none';originalNodes.forEach((n,i)=>{if(n)n.style.display=(i===1||(name==='preview'?(i===3||i===4):(i===2)))?'':'none'});
   if(name==='preview')document.querySelector('.btc-print-heading')?.scrollIntoView({block:'start'});
@@ -9682,43 +9682,23 @@ window.renderDLPView = renderDLPView;
     }
     shellEl.style.display = 'block';
 
-    let html = '<div class="btc-module-header" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;padding:16px 20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,51,102,0.06);">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">' +
-        '<div>' +
-          '<h2 style="margin:0 0 4px;font-size:20px;font-weight:800;color:#003366;display:flex;align-items:center;gap:8px;">' +
-            '<span>🏛️ PWD / RWD Master Ledger Suite</span>' +
-            '<span style="font-size:11px;background:#e8f0fe;color:#003366;padding:2px 8px;border-radius:12px;font-weight:750;border:1px solid #bfdbfe;">100% Interlinked</span>' +
-          '</h2>' +
-          '<p style="margin:0;font-size:13px;color:#475569;font-weight:600;">संवेदक-वार (Contractor) · योजना-वार (Project Works Register) · बिल-वार (Master Bill Register) सम्पूर्ण स्वचालित लेजर खाता</p>' +
-        '</div>' +
-        '<div style="display:flex;align-items:center;gap:8px;">' +
-          '<button type="button" class="btc-module-btn" onclick="window.printCurrentLedger()" style="background:linear-gradient(135deg,#003366,#0b427b);color:#fff;font-weight:750;padding:7px 14px;font-size:12.5px;border-radius:6px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(0,51,102,0.3);">' +
-            '<span>🖨️</span><span>Print Active Ledger</span>' +
-          '</button>' +
-          '<button type="button" class="btc-module-btn secondary" onclick="window.exportCurrentLedgerCSV()" style="background:#f8fafc;border:1.5px solid #cbd5e1;color:#1e293b;font-weight:750;padding:7px 14px;font-size:12.5px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">' +
-            '<span>📥</span><span>Export CSV</span>' +
-          '</button>' +
+    let html = '<div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;box-shadow:0 1px 4px rgba(0,51,102,0.04);">' +
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        '<h2 style="margin:0;font-size:15.5px;font-weight:800;color:#003366;">🏛️ Master Ledger Suite</h2>' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:700;">' +
+          '<span style="background:#f1f5f9;color:#003366;padding:3px 8px;border-radius:5px;border:1px solid #e2e8f0;">🏢 ' + allContractors.length + ' Contractors</span>' +
+          '<span style="background:#f1f5f9;color:#003366;padding:3px 8px;border-radius:5px;border:1px solid #e2e8f0;">🛣️ ' + allProjects.length + ' Projects</span>' +
+          '<span style="background:#f0fdf4;color:#15803d;padding:3px 8px;border-radius:5px;border:1px solid #bbf7d0;">📜 ' + allBills.length + ' Bills</span>' +
+          '<span style="background:#eff6ff;color:#1e40af;padding:3px 8px;border-radius:5px;border:1px solid #bfdbfe;">💰 ' + inr(grandTotalGross) + '</span>' +
         '</div>' +
       '</div>' +
-
-      // Top Grand Summary Metrics
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1.5px solid #f1f5f9;">' +
-        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;">' +
-          '<small style="font-size:11px;font-weight:750;color:#64748b;text-transform:uppercase;">🏢 TOTAL CONTRACTORS</small>' +
-          '<div style="font-size:18px;font-weight:800;color:#003366;margin-top:2px;">' + allContractors.length + ' Registered</div>' +
-        '</div>' +
-        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;">' +
-          '<small style="font-size:11px;font-weight:750;color:#64748b;text-transform:uppercase;">🛣️ TOTAL ROADS / PROJECTS</small>' +
-          '<div style="font-size:18px;font-weight:800;color:#003366;margin-top:2px;">' + allProjects.length + ' Projects</div>' +
-        '</div>' +
-        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;">' +
-          '<small style="font-size:11px;font-weight:750;color:#64748b;text-transform:uppercase;">📜 RECORDED BILLS</small>' +
-          '<div style="font-size:18px;font-weight:800;color:#15803d;margin-top:2px;">' + allBills.length + ' Bills</div>' +
-        '</div>' +
-        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;">' +
-          '<small style="font-size:11px;font-weight:750;color:#64748b;text-transform:uppercase;">💰 TOTAL BILLED (GROSS)</small>' +
-          '<div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">' + inr(grandTotalGross) + '</div>' +
-        '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px;">' +
+        '<button type="button" class="btc-module-btn" onclick="window.printCurrentLedger()" style="background:#003366;color:#fff;font-weight:700;padding:5px 11px;font-size:12px;border-radius:5px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' +
+          '<span>🖨️</span><span>Print</span>' +
+        '</button>' +
+        '<button type="button" class="btc-module-btn secondary" onclick="window.exportCurrentLedgerCSV()" style="background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b;font-weight:700;padding:5px 11px;font-size:12px;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">' +
+          '<span>📥</span><span>CSV</span>' +
+        '</button>' +
       '</div>' +
     '</div>';
 
