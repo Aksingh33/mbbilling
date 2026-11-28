@@ -3380,18 +3380,207 @@ body {
   min-height: 100vh !important;
 }
 
-/* 4. FLOATING SAVE BUTTON (LEFT BOTTOM) */
-.btc-floating-save-btn {
-  background: #15803d !important; /* Forest Green */
-  color: #ffffff !important;
-  border: 1.5px solid #166534 !important;
-  box-shadow: 0 3px 12px rgba(21, 128, 61, 0.35) !important;
+/* 1. EXECUTIVE OFFICIAL TOP MENU BAR (.btc-website-navbar / #btcFixedBillActions) */
+#btcFixedBillActions,
+.btc-website-navbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 248px !important;
+  right: 0 !important;
+  width: calc(100% - 248px) !important;
+  z-index: 99999 !important;
+  height: 50px !important;
+  padding: 0 18px !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+  border-bottom: 2.5px solid #003366 !important;
+  box-shadow: 0 4px 14px rgba(0, 51, 102, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  box-sizing: border-box !important;
 }
 
+@media screen and (max-width: 720px) {
+  #btcFixedBillActions,
+  .btc-website-navbar {
+    left: 62px !important;
+    width: calc(100% - 62px) !important;
+    padding: 0 8px !important;
+  }
+}
+
+.btc-website-navbar-inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  gap: 12px !important;
+  flex-wrap: nowrap !important;
+}
+
+.btc-menu-btn.btc-btn-back {
+  background: #f8fafc !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  border-radius: 8px !important;
+  font-weight: 750 !important;
+  padding: 6px 14px !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
+}
+.btc-menu-btn.btc-btn-back:hover {
+  background: #003366 !important;
+  color: #ffffff !important;
+  border-color: #003366 !important;
+  box-shadow: 0 2px 6px rgba(0,51,102,0.25) !important;
+}
+
+.btc-menu-nav-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  background: #f1f5f9 !important;
+  padding: 4px !important;
+  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.03) !important;
+}
+
+.btc-menu-tab {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  border-radius: 7px !important;
+  border: none !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  background: transparent !important;
+  color: #334155 !important;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.btc-menu-tab:hover {
+  background: #ffffff !important;
+  color: #003366 !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.06) !important;
+}
+
+.btc-menu-tab.active {
+  background: linear-gradient(135deg, #003366, #0b427b) !important;
+  color: #ffffff !important;
+  font-weight: 750 !important;
+  box-shadow: 0 2px 8px rgba(0, 51, 102, 0.35) !important;
+}
+
+.btc-menu-btn.btc-btn-print,
+.btc-menu-btn.primary {
+  background: linear-gradient(135deg, #003366, #094782) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #002244 !important;
+  border-radius: 8px !important;
+  padding: 6px 18px !important;
+  font-weight: 750 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.2px !important;
+  box-shadow: 0 2px 8px rgba(0, 51, 102, 0.3) !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  transition: all 0.2s ease !important;
+}
+.btc-menu-btn.btc-btn-print:hover,
+.btc-menu-btn.primary:hover {
+  background: linear-gradient(135deg, #094782, #003366) !important;
+  box-shadow: 0 4px 12px rgba(0, 51, 102, 0.45) !important;
+  transform: translateY(-1px);
+}
+
+/* 4. EXECUTIVE FLOATING SAVE BUTTON (RIGHT BOTTOM) */
+#btcFloatingSaveBtn,
+.btc-floating-save-btn {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 28px !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 9999999 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 11px 24px !important;
+  border-radius: 30px !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.3px !important;
+  cursor: pointer !important;
+  background: linear-gradient(135deg, #15803d, #16a34a) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #14532d !important;
+  box-shadow: 0 4px 16px rgba(22, 163, 74, 0.45) !important;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+#btcFloatingSaveBtn:hover,
+.btc-floating-save-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.55) !important;
+}
+
+#btcFloatingSaveBtn:active,
+.btc-floating-save-btn:active {
+  transform: scale(0.96);
+}
+
+/* STATE 1: UNSAVED CHANGES / DIRTY -> BLUE "Save" */
+#btcFloatingSaveBtn.is-dirty,
+.btc-floating-save-btn.is-dirty {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  border-color: #1e40af !important;
+  box-shadow: 0 4px 18px rgba(37, 99, 235, 0.5) !important;
+  animation: btcPulseGlow 2s infinite ease-in-out;
+}
+
+/* STATE 2: SAVING -> RED SPINNER "Saving..." */
+#btcFloatingSaveBtn.is-saving,
 .btc-floating-save-btn.is-saving {
-  background: #dc2626 !important; /* Red */
-  border-color: #b91c1c !important;
-  box-shadow: 0 3px 12px rgba(220, 38, 38, 0.45) !important;
+  background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+  border-color: #991b1b !important;
+  box-shadow: 0 4px 18px rgba(220, 38, 38, 0.5) !important;
+}
+
+/* STATE 3: SAVED -> GREEN "Saved" */
+#btcFloatingSaveBtn.is-saved,
+.btc-floating-save-btn.is-saved {
+  background: linear-gradient(135deg, #15803d, #16a34a) !important;
+  border-color: #14532d !important;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.4) !important;
+}
+
+@keyframes btcPulseGlow {
+  0%, 100% { box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45); }
+  50% { box-shadow: 0 4px 24px rgba(37, 99, 235, 0.75); }
+}
+
+@media screen and (max-width: 720px) {
+  #btcFloatingSaveBtn,
+  .btc-floating-save-btn {
+    bottom: 16px !important;
+    right: 16px !important;
+    left: auto !important;
+    padding: 9px 18px !important;
+    font-size: 12.5px !important;
+  }
 }
 </style>
 </head><body>
@@ -3512,9 +3701,10 @@ if (document.readyState === "complete") {
 </div>
 </section><main id="pages"></main>
 <!-- Floating Save Button (Left Bottom - Red & Spins while saving, Green when saved) -->
-<button type="button" id="btcFloatingSaveBtn" class="btc-floating-save-btn no-print" onclick="window.mbInstantSaveAll()" title="Instant Save (Cloud &amp; Browser Data Sync)">
-  <span class="btc-save-icon">💾</span>
-  <span class="btc-save-text">✔ Saved</span>
+<!-- DYNAMIC FLOATING SAVE BUTTON (BOTTOM RIGHT: SAVE / SAVING / SAVED) -->
+<button type="button" id="btcFloatingSaveBtn" class="btc-floating-save-btn is-saved no-print" onclick="window.mbInstantSaveAll()" title="All changes saved (डेटा सेव है)">
+  <span class="btc-save-icon" style="font-size:15px;margin-right:6px;">✔</span>
+  <span class="btc-save-text" style="font-weight:750;letter-spacing:0.3px;">Saved</span>
 </button>
 <script>
 
@@ -6891,35 +7081,32 @@ window.btcUpdateTopNavbar = function(name){
 
   let rightActionHtml = '';
   if(name === 'bill' || name === 'preview'){
-    rightActionHtml = `<button type="button" class="btc-menu-btn btc-btn-save" data-action="save" title="Save Bill Data" style="background:#15803d;color:#fff;border:1px solid #166534;font-weight:750;border-radius:8px;padding:6px 14px;box-shadow:0 2px 8px rgba(22,163,74,0.35);cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12px;"><span class="btc-btn-icon">💾</span><span class="btc-btn-text">Save</span></button>` +
-      `<button type="button" class="btc-menu-btn btc-btn-print primary" data-action="print" title="Print BTC Form-35 Bill" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:750;border:1px solid #3b82f6;border-radius:8px;padding:6px 16px;box-shadow:0 2px 10px rgba(37,99,235,0.4);cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12px;"><span class="btc-btn-icon">🖨</span><span class="btc-btn-text">Print / PDF</span></button>`;
+    rightActionHtml = `<button type="button" class="btc-menu-btn btc-btn-print primary" data-action="print" title="Print BTC Form-35 Bill" style="background:linear-gradient(135deg,#003366,#094782);color:#fff;font-weight:750;border:1.5px solid #002244;border-radius:8px;padding:6px 18px;box-shadow:0 2px 10px rgba(0,51,102,0.3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:0.2px;"><span class="btc-btn-icon">🖨</span><span class="btc-btn-text">Print / PDF Bill</span></button>`;
   } else if(name === 'stock'){
-    rightActionHtml = `<button type="button" class="btc-menu-btn primary" onclick="window.mbOpenStockPrintModal()" style="background:#1d4ed8;color:#fff;font-weight:750;"><span class="btc-btn-icon">🖨</span><span class="btc-btn-text">Print Stock Register</span></button>`;
+    rightActionHtml = `<button type="button" class="btc-menu-btn primary" onclick="window.mbOpenStockPrintModal()" style="background:linear-gradient(135deg,#003366,#094782);color:#fff;font-weight:750;border:1.5px solid #002244;border-radius:8px;padding:6px 16px;box-shadow:0 2px 10px rgba(0,51,102,0.3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;"><span class="btc-btn-icon">🖨</span><span class="btc-btn-text">Print Stock Register</span></button>`;
   } else if(name === 'challan_entry'){
-    rightActionHtml = `<button type="button" class="btc-menu-btn primary" onclick="window.mbPrintCurrentChallanBatch()" style="background:#1d4ed8;color:#fff;font-weight:750;"><span class="btc-btn-icon">🖨</span><span class="btc-btn-text">Print Current Challans</span></button>`;
+    rightActionHtml = `<button type="button" class="btc-menu-btn primary" onclick="window.mbPrintCurrentChallanBatch()" style="background:linear-gradient(135deg,#003366,#094782);color:#fff;font-weight:750;border:1.5px solid #002244;border-radius:8px;padding:6px 16px;box-shadow:0 2px 10px rgba(0,51,102,0.3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;"><span class="btc-btn-icon">🖨</span><span class="btc-btn-text">Print Current Challans</span></button>`;
   } else if(name === 'materials'){
-    rightActionHtml = `<button type="button" class="btc-menu-btn primary" onclick="window.mbPrintMaterialStatement()" style="background:#1d4ed8;color:#fff;font-weight:750;"><span class="btc-btn-icon">🖨</span><span class="btc-btn-text">Print Statement</span></button>`;
+    rightActionHtml = `<button type="button" class="btc-menu-btn primary" onclick="window.mbPrintMaterialStatement()" style="background:linear-gradient(135deg,#003366,#094782);color:#fff;font-weight:750;border:1.5px solid #002244;border-radius:8px;padding:6px 16px;box-shadow:0 2px 10px rgba(0,51,102,0.3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;"><span class="btc-btn-icon">🖨</span><span class="btc-btn-text">Print Statement</span></button>`;
   } else if(name === 'materials_master'){
-    rightActionHtml = `<button type="button" class="btc-menu-btn primary" onclick="window.mbOpenNewMasterMaterialModal()" style="background:#1d4ed8;color:#fff;font-weight:750;"><span class="btc-btn-icon">➕</span><span class="btc-btn-text">Add Material</span></button>`;
+    rightActionHtml = `<button type="button" class="btc-menu-btn primary" onclick="window.mbOpenNewMasterMaterialModal()" style="background:linear-gradient(135deg,#003366,#094782);color:#fff;font-weight:750;border:1.5px solid #002244;border-radius:8px;padding:6px 16px;box-shadow:0 2px 10px rgba(0,51,102,0.3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;"><span class="btc-btn-icon">➕</span><span class="btc-btn-text">Add Material</span></button>`;
   } else if(name === 'masteritems'){
     rightActionHtml = '';
   }
 
-  billActions.innerHTML = `<div class="btc-website-navbar-inner" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;flex-wrap:nowrap;">` +
+  billActions.innerHTML = `<div class="btc-website-navbar-inner" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;flex-wrap:nowrap;">` +
     `<div style="display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;overflow-x:auto;">` +
-      `<button type="button" class="btc-menu-btn btc-btn-back" data-action="back" title="Back" style="font-weight:750;padding:5px 11px;background:#f8fafc;border:1px solid #cbd5e1;color:#334155;border-radius:6px;flex-shrink:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:12px;"><span class="btc-btn-icon">←</span><span class="btc-btn-text">Back</span></button>` +
-      `<div class="btc-menu-nav-group" style="display:flex;align-items:center;gap:3px;background:#f1f5f9;padding:3px 4px;border-radius:6px;border:1px solid #cbd5e1;flex-shrink:0;">` +
+      `<button type="button" class="btc-menu-btn btc-btn-back" data-action="back" title="Back" style="font-weight:750;padding:6px 14px;background:#f8fafc;border:1.5px solid #cbd5e1;color:#1e293b;border-radius:8px;flex-shrink:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);"><span class="btc-btn-icon">←</span><span class="btc-btn-text">Back</span></button>` +
+      `<div class="btc-menu-nav-group" style="display:flex;align-items:center;gap:4px;background:#f1f5f9;padding:4px 5px;border-radius:10px;border:1px solid #e2e8f0;flex-shrink:0;">` +
         menuItems.map(item => {
           const isActive = (item.id === currentActive) || (item.id === 'bill' && currentActive === 'preview');
-          return `<button type="button" class="btc-menu-tab ${isActive ? 'active' : ''}" data-action="${item.id}" title="${item.label}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;font-size:12px;font-weight:${isActive ? '750' : '600'};border-radius:5px;border:none;cursor:pointer;white-space:nowrap;transition:all 0.15s ease;background:${isActive ? '#003366' : 'transparent'};color:${isActive ? '#ffffff' : '#334155'};box-shadow:${isActive ? '0 1px 3px rgba(0,51,102,0.3)' : 'none'};">` +
-            `<span style="font-size:13px;">${item.icon}</span>` +
-            `<span>${item.label}</span>` +
-            (item.badge ? `<span style="font-size:9.5px;padding:1px 5px;border-radius:3px;background:${isActive ? '#1d4ed8' : '#e2e8f0'};color:${isActive ? '#ffffff' : '#003366'};margin-left:2px;font-weight:800;">${item.badge}</span>` : '') +
+          return `<button type="button" class="btc-menu-tab ${isActive ? 'active' : ''}" data-action="${item.id}" title="${item.label}" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12.5px;font-weight:${isActive ? '750' : '600'};border-radius:7px;border:none;cursor:pointer;white-space:nowrap;transition:all 0.15s ease;background:${isActive ? 'linear-gradient(135deg,#003366,#0b427b)' : 'transparent'};color:${isActive ? '#ffffff' : '#334155'};box-shadow:${isActive ? '0 2px 6px rgba(0,51,102,0.35)' : 'none'};"><span style="font-size:13px;">${item.icon}</span><span>${item.label}</span>` +
+            (item.badge ? `<span style="font-size:9.5px;padding:1.5px 6px;border-radius:4px;background:${isActive ? '#3b82f6' : '#e2e8f0'};color:${isActive ? '#ffffff' : '#003366'};margin-left:3px;font-weight:800;">${item.badge}</span>` : '') +
           `</button>`;
         }).join('') +
       `</div>` +
     `</div>` +
-    `<div class="btc-menu-action-group" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">` +
+    `<div class="btc-menu-action-group" style="display:flex;align-items:center;gap:10px;flex-shrink:0;">` +
       rightActionHtml +
     `</div>` +
   `</div>`;
@@ -7884,13 +8071,13 @@ window.btcSetDirtyState = function(isDirty){
   const btn = document.getElementById('btcFloatingSaveBtn');
   if(btn && !btn.disabled && !btn.classList.contains('is-saving')){
     if(isDirty){
-      btn.style.background = '#ea580c'; // Alert orange
-      btn.style.borderColor = '#c2410c';
-      btn.innerHTML = '<span class="btc-save-icon">💾</span><span class="btc-save-text">Save Now</span>';
+      btn.className = 'btc-floating-save-btn is-dirty no-print';
+      btn.innerHTML = '<span class="btc-save-icon" style="font-size:15px;margin-right:6px;">💾</span><span class="btc-save-text" style="font-weight:750;letter-spacing:0.3px;">Save</span>';
+      btn.title = 'Unsaved changes (बदलाव सेव करें)';
     } else {
-      btn.style.background = '#16a34a'; // Green
-      btn.style.borderColor = '#15803d';
-      btn.innerHTML = '<span class="btc-save-icon">💾</span><span class="btc-save-text">✔ Saved</span>';
+      btn.className = 'btc-floating-save-btn is-saved no-print';
+      btn.innerHTML = '<span class="btc-save-icon" style="font-size:15px;margin-right:6px;">✔</span><span class="btc-save-text" style="font-weight:750;letter-spacing:0.3px;">Saved</span>';
+      btn.title = 'All changes saved (डेटा सेव है)';
     }
   }
 };
@@ -7937,11 +8124,12 @@ window.mbInstantSaveAll = async function(){
   const btn = document.getElementById('btcFloatingSaveBtn');
   const allBtns = document.querySelectorAll('.btc-instant-save-pill, .btc-floating-save-btn');
 
-  // RED + SPINNER + "Saving..."
+  // STATE 2: SAVING (RED + SPINNER)
   if(btn){
-    btn.classList.add('is-saving');
+    btn.className = 'btc-floating-save-btn is-saving no-print';
     btn.disabled = true;
-    btn.innerHTML = '<span class="btc-save-spinner">↻</span><span class="btc-save-text">Saving…</span>';
+    btn.innerHTML = '<span class="btc-save-spinner" style="display:inline-block;animation:btcSpin 0.75s linear infinite;font-size:15px;margin-right:6px;">↻</span><span class="btc-save-text" style="font-weight:750;letter-spacing:0.3px;">Saving…</span>';
+    btn.title = 'Saving data to cloud database…';
   }
   allBtns.forEach(b => {
     b.disabled = true;
@@ -7966,39 +8154,24 @@ window.mbInstantSaveAll = async function(){
 
     window.__hasUnsavedChanges = false;
 
-    // GREEN + "✔ Saved"
+    // STATE 3: SAVED (GREEN + CHECKMARK)
     if(btn){
-      btn.classList.remove('is-saving');
-      btn.style.background = '#16a34a';
-      btn.style.borderColor = '#15803d';
-      btn.innerHTML = '<span class="btc-save-icon">✔</span><span class="btc-save-text">Saved</span>';
-      setTimeout(() => {
-        btn.innerHTML = '<span class="btc-save-icon">💾</span><span class="btc-save-text">Saved</span>';
-        btn.disabled = false;
-      }, 1500);
+      btn.disabled = false;
+      btn.className = 'btc-floating-save-btn is-saved no-print';
+      btn.innerHTML = '<span class="btc-save-icon" style="font-size:15px;margin-right:6px;">✔</span><span class="btc-save-text" style="font-weight:750;letter-spacing:0.3px;">Saved</span>';
+      btn.title = 'All changes saved (डेटा सेव है)';
     }
-    allBtns.forEach(b => {
-      b.classList.remove('is-saving');
-      b.disabled = false;
-    });
-
-    if(typeof showCloudToast === 'function') showCloudToast('Saved');
   } catch(err){
-    console.warn('Instant save fallback:', err);
-    window.__hasUnsavedChanges = false;
+    console.error('Save error:', err);
     if(btn){
-      btn.classList.remove('is-saving');
-      btn.style.background = '#16a34a';
-      btn.style.borderColor = '#15803d';
-      btn.innerHTML = '<span class="btc-save-icon">✔</span><span class="btc-save-text">Saved</span>';
-      setTimeout(() => {
-        btn.innerHTML = '<span class="btc-save-icon">💾</span><span class="btc-save-text">Saved</span>';
-        btn.disabled = false;
-      }, 1500);
+      btn.disabled = false;
+      btn.className = 'btc-floating-save-btn is-dirty no-print';
+      btn.innerHTML = '<span class="btc-save-icon" style="font-size:15px;margin-right:6px;">💾</span><span class="btc-save-text" style="font-weight:750;letter-spacing:0.3px;">Save</span>';
     }
+  } finally {
     allBtns.forEach(b => {
-      b.classList.remove('is-saving');
       b.disabled = false;
+      b.classList.remove('is-saving');
     });
   }
 };
