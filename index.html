@@ -2731,9 +2731,29 @@ body #detailsEntry label:has(input[data-key="billserial"]) {
     padding: 0 !important;
     max-width: 100% !important;
   }
-  body.btc-print-consolidated-only .btc-itemwise-statement {
+  body.btc-print-consolidated-only .btc-printable-statement > div:not(#btcConsolidatedSummaryBox):not(:first-child) {
     display: none !important;
   }
+  body.btc-print-materials-active #btcConsolidatedSummaryBox,
+  body.btc-print-materials-active #btcConsolidatedSummaryBox * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.btc-print-materials-active #btcConsolidatedSummaryBox > div:first-child {
+    background: #f1f5f9 !important;
+    color: #003366 !important;
+    border-bottom: 1.5px solid #003366 !important;
+  }
+}
+/* Dark Yellow Print Buttons */
+button[onclick*="Print"], button[onclick*="print"], #btcBillingPrint, .btc-menu-btn.primary {
+  background: #b45309 !important;
+  color: #ffffff !important;
+  border-color: #92400e !important;
+}
+button[onclick*="Print"]:hover, button[onclick*="print"]:hover, #btcBillingPrint:hover, .btc-menu-btn.primary:hover {
+  background: #92400e !important;
 }
 
 /* Universal Modal & Hidden Rule Enforcement */
