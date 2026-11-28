@@ -9669,6 +9669,11 @@ window.renderDLPView = renderDLPView;
     if(typeof window.show === 'function') window.show('bill');
   };
 
+  window.openProjectStock = function(code){
+    if(code && typeof window.btcSelectTopProject === 'function') window.btcSelectTopProject(code);
+    if(typeof window.show === 'function') window.show('stock');
+    else if(typeof show === 'function') show('stock');
+  };
   window.printForm35Bill = function(billId){
     window.openBillInBillingForm(billId);
     setTimeout(function(){
@@ -9899,7 +9904,8 @@ window.renderDLPView = renderDLPView;
                   '<td style="padding:7px 10px;text-align:center;"><span style="background:#f0fdf4;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:700;">' + (b.isDraft ? 'Active Draft' : 'Finalized') + '</span></td>' +
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
-                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">🖨️ Form-35</button>' +
+                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
+                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">📦 Stock</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
@@ -10066,7 +10072,8 @@ window.renderDLPView = renderDLPView;
                   '<td style="padding:7px 10px;text-align:center;"><span style="background:#f0fdf4;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:700;">' + (b.isDraft ? 'Active Draft' : 'Finalized') + '</span></td>' +
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
-                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">🖨️ Form-35</button>' +
+                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
+                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">📦 Stock</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
@@ -10216,7 +10223,8 @@ window.renderDLPView = renderDLPView;
                   '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.netAmount) + '</td>' +
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
-                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">🖨️ Form-35</button>' +
+                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
+                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">📦 Stock</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
@@ -13935,11 +13943,12 @@ function renderStockRegister(){
       }
 
       const stockData = getStockRegister();
-      const isDup = stockData.challans.some(function(c){
+      const dupChallan = stockData.challans.find(function(c){
         return c.challanNo && c.challanNo.trim().toLowerCase() === enteredNo.toLowerCase();
       });
-      if(isDup){
-        alert('⚠️ Duplicate Challan No.!\nचालान संख्या \'' + enteredNo + '\' सिस्टम में पहले से दर्ज है। कृपया दूसरा चालान नंबर डालें।');
+      if(dupChallan){
+        const usedProj = dupChallan.projectName || dupChallan.project || (dupChallan.projectCode ? ('Project ID: ' + dupChallan.projectCode) : 'Current Project');
+        alert('⚠️ Duplicate Challan No.!\nचालान संख्या \'' + enteredNo + '\' पहले से Project: "' + usedProj + '" में उपयोग हो चुका है।\nDuplicate entry allowed नहीं है।');
         numInput.focus();
         return;
       }
