@@ -9730,6 +9730,28 @@ window.renderDLPView = renderDLPView;
     if(typeof window.show === 'function') window.show('bill');
   };
 
+  window.deleteMasterBill = function(billId){
+    if(!billId) return;
+    if(!confirm('⚠️ Kya aap is bill ledger entry ko permanently delete karna chahte hain?')) return;
+    let deleted = false;
+    if(typeof db !== 'undefined' && Array.isArray(db.vendors)){
+      const before = db.vendors.length;
+      db.vendors = db.vendors.filter(v => String(v.id) !== String(billId));
+      if(db.vendors.length !== before){ deleted = true; if(typeof saveDB === 'function') saveDB(); }
+    }
+    try {
+      ['btc35_bill_history_v1','btc25_bill_history_v1','btc35_printed_bills_v1'].forEach(k => {
+        const raw = localStorage.getItem(k);
+        if(!raw) return;
+        const arr = JSON.parse(raw);
+        if(Array.isArray(arr)){
+          const next = arr.filter(x => String(x.id) !== String(billId));
+          if(next.length !== arr.length){ localStorage.setItem(k, JSON.stringify(next)); deleted = true; }
+        }
+      });
+    } catch(e){}
+    if(typeof window.renderReports === 'function') window.renderReports('bill');
+  };
   window.openProjectStock = function(code){
     if(code && typeof window.btcSelectTopProject === 'function') window.btcSelectTopProject(code);
     if(typeof window.show === 'function') window.show('stock');
@@ -9966,7 +9988,8 @@ window.renderDLPView = renderDLPView;
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
                     '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
-                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">📦 Stock</button>' +
+                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📦 Stock</button>' +
+                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
@@ -10134,7 +10157,8 @@ window.renderDLPView = renderDLPView;
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
                     '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
-                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">📦 Stock</button>' +
+                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📦 Stock</button>' +
+                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
@@ -10285,7 +10309,8 @@ window.renderDLPView = renderDLPView;
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
                     '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
-                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">📦 Stock</button>' +
+                    '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📦 Stock</button>' +
+                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
