@@ -7050,7 +7050,7 @@ const labels={materials_master:'Materials',challan_entry:'Challan Entry',stock:'
 const nav=document.querySelector('.btc-shell-sidebar');if(nav){
  const navItem=(k,icon,title)=>'<button type="button" class="btc-side-link" data-module="'+k+'"><span>'+icon+'</span><span class="btc-nav-text">'+title+'</span></button>';
  nav.innerHTML='<div class="btc-brand" onclick="show(\'overview\')" style="cursor:pointer;" title="MB-Billing ERP"><span class="btc-brand-icon">₹</span><span>MB-Billing<span id="mbLiveSyncBadge" class="mb-sync-dot" data-status="saved" title="Google Sheets Connected"></span><small>Project & Billing ERP</small></span></div><div class="btc-nav-label">BILLING WORKSPACE</div>'+
- [['overview','▦','Overview'],['bill','📝','Billing'],['mb','▤','Measurement Book (MB)'],['materials','▥','Material Statement & S.Fee'],['stock','📋','Stock Register'],['challan_entry','📑','Challan Entry'],['items','📦','Project Items (BOQ)'],['masteritems','▦','Master Items'],['materials_master','🧪','Materials Master'],['projects','▣','Projects'],['aboutproject','ⓘ','About Project'],['dlp','📋','Out of DLP'],['contractorprojects','♙','Contractor Projects'],['contacts','♙','Contractors'],['vendors','₹','Contractor Bills'],['reports','▥','Reports'],['settings','⚙','Settings & Backup']].map(x=>navItem(...x)).join('');
+ [['overview','▦','Overview'],['bill','📝','Billing'],['mb','▤','Measurement Book (MB)'],['materials','▥','Material Statement & S.Fee'],['stock','📋','Stock Register'],['challan_entry','📑','Challan Entry'],['items','📦','Project Items (BOQ)'],['masteritems','▦','Master Items'],['materials_master','🧪','Materials Master'],['projects','▣','Projects'],['aboutproject','ⓘ','About Project'],['dlp','📋','Out of DLP'],['contractorprojects','📑','Contractor Ledger'],['contacts','👥','Contractors'],['vendors','🧾','Bill Ledger Register'],['reports','🏛️','Master Ledger Suite'],['settings','⚙','Settings & Backup']].map(x=>navItem(...x)).join('');
 }
 const tabs=document.querySelector('.btc-shell-tabs');if(tabs)tabs.innerHTML=['overview','vendors','expenses','advances','payments','approvals','reports'].map(k=>'<button type="button" data-module="'+k+'">'+labels[k]+'</button>').join('');
 const originalNodes=[document.querySelector('.btc-dashboard-cards'),document.querySelector('.toolbar'),document.querySelector('.entry'),document.querySelector('.btc-print-heading'),document.getElementById('pages')];
@@ -7227,7 +7227,7 @@ function overview(){const exp=sum('expenses'),bills=sum('vendors'),pending=sum('
  return '<div class="btc-module-header"><div><h2>Expenses & Billing</h2><p>Overview of locally entered project and financial records</p></div><button class="btc-module-btn" data-module="bill">📝 Billing</button></div><div class="btc-module-grid">'+cards.map(([a,b,c])=>'<div class="btc-module-card"><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>').join('')+'</div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Expenses by Category</h3>'+(categories.length?'<div class="btc-bars">'+categories.map(([k,v])=>'<div class="btc-bar-item"><b>'+fmt(v)+'</b><div class="btc-bar" style="height:'+Math.max(3,Math.round(v/max*115))+'px"></div><span>'+h(k)+'</span></div>').join('')+'</div>':'<div class="btc-module-empty">Add expenses to display a chart</div>')+'</div><div class="btc-module-panel"><h3>Cash Flow</h3><p>Recorded inflow (received payments): <b>'+fmt(sum('payments','Received'))+'</b></p><p>Recorded expenses: <b>'+fmt(exp)+'</b></p><hr><p>Net: <b>'+fmt(sum('payments','Received')-exp)+'</b></p><p style="font-size:11px;color:#64748b">Based only on manually entered records, not bank transactions.</p></div></div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Recent Contractor Bills</h3>'+smallTable('vendors')+'</div><div class="btc-module-panel"><h3>Pending Payments</h3>'+smallTable('payments',true)+'</div></div>';
 }
 function smallTable(k,pending=false){let r=records(k).filter(x=>!pending||x.status==='Pending').slice(-5).reverse();return r.length?'<div style="overflow:auto"><table class="btc-module-table"><thead><tr><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+r.map(x=>'<tr><td>'+h(x.name)+'</td><td>'+fmt(x.amount)+'</td><td>'+h(x.status)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="btc-module-empty">No records yet</div>'}
-function render(k){if(k==='stock'){if(typeof window.renderStockRegister==='function')window.renderStockRegister();return;}if(k==='materials_master'){if(typeof window.renderMaterialsMaster==='function')window.renderMaterialsMaster();return;}if(k==='challan_entry'){if(typeof window.renderChallanEntryModule==='function')window.renderChallanEntryModule();return;}if(k==='materials'){if(typeof renderMaterials==='function')renderMaterials();else if(typeof window.renderMaterials==='function')window.renderMaterials();return}if(k==='mb'){if(typeof renderMB==='function')renderMB();else if(typeof window.renderMB==='function')window.renderMB();return}if(k==='items'){renderProjectItems();return}if(k==='masteritems'){renderMasterItems();return}if(k==='aboutproject'){renderAboutProject();return}if(k==='dlp'){renderDLPView();return}if(k==='contractorprojects'){renderContractorProjects();return}if(k==='overview'){shell.innerHTML='<div class="btc-billing-actions"><span>BTC Form-35 Bill</span><button type="button" id="btcBillingEdit">Edit Bill</button><button type="button" id="btcBillingPreview">Preview Bill</button><button type="button" id="btcBillingSave">Save Bill</button><button type="button" id="btcBillingPrint" class="primary">Print / Save PDF</button></div>'+overview();shell.querySelectorAll('[data-module]').forEach(x=>x.onclick=()=>show(x.dataset.module));document.getElementById('btcBillingEdit').onclick=()=>show('bill');document.getElementById('btcBillingPreview').onclick=()=>show('preview');document.getElementById('btcBillingSave').onclick=()=>{if(typeof openVerification==='function')openVerification('save');else window.save()};document.getElementById('btcBillingPrint').onclick=()=>window.printAndSave();return}if(k==='reports'){renderReports();return}if(k==='settings'){renderSettings();return}const d=definitions[k];if(!d)return;const arr=records(k);const columns=k==='projects'?[
+function render(k){if(k==='stock'){if(typeof window.renderStockRegister==='function')window.renderStockRegister();return;}if(k==='materials_master'){if(typeof window.renderMaterialsMaster==='function')window.renderMaterialsMaster();return;}if(k==='challan_entry'){if(typeof window.renderChallanEntryModule==='function')window.renderChallanEntryModule();return;}if(k==='materials'){if(typeof renderMaterials==='function')renderMaterials();else if(typeof window.renderMaterials==='function')window.renderMaterials();return}if(k==='mb'){if(typeof renderMB==='function')renderMB();else if(typeof window.renderMB==='function')window.renderMB();return}if(k==='items'){renderProjectItems();return}if(k==='masteritems'){renderMasterItems();return}if(k==='aboutproject'){renderAboutProject();return}if(k==='dlp'){renderDLPView();return}if(k==='contractorprojects'){window.openContractorLedger();return}if(k==='contacts'){window.openContractorLedger();return}if(k==='vendors'){window.openBillWiseLedger();return}if(k==='overview'){shell.innerHTML='<div class="btc-billing-actions"><span>BTC Form-35 Bill</span><button type="button" id="btcBillingEdit">Edit Bill</button><button type="button" id="btcBillingPreview">Preview Bill</button><button type="button" id="btcBillingSave">Save Bill</button><button type="button" id="btcBillingPrint" class="primary">Print / Save PDF</button></div>'+overview();shell.querySelectorAll('[data-module]').forEach(x=>x.onclick=()=>show(x.dataset.module));document.getElementById('btcBillingEdit').onclick=()=>show('bill');document.getElementById('btcBillingPreview').onclick=()=>show('preview');document.getElementById('btcBillingSave').onclick=()=>{if(typeof openVerification==='function')openVerification('save');else window.save()};document.getElementById('btcBillingPrint').onclick=()=>window.printAndSave();return}if(k==='reports'){renderReports();return}if(k==='settings'){renderSettings();return}const d=definitions[k];if(!d)return;const arr=records(k);const columns=k==='projects'?[
   ['name','Project Name','text'],
   ['block','Block','text'],
   ['code','Project ID','text'],
@@ -9242,31 +9242,1082 @@ function renderDLPView(){
 }
 window.renderDLPView = renderDLPView;
 
-function renderReports(){
- const categories=['vendors','expenses','advances','payments','approvals'];
- shell.innerHTML='<div class="btc-module-header"><div><h2>Detailed Financial Reports</h2><p>Contractor-wise · Project-wise · Year-wise · Month-wise, using locally saved records</p></div><button class="btc-module-btn" id="btcExportAll">Backup JSON</button></div>'+
- '<div class="btc-module-panel"><div class="btc-module-toolbar"><select id="repCategory"><option value="all">All financial modules</option>'+categories.map(k=>'<option value="'+k+'">'+h(labels[k])+'</option>').join('')+'</select><select id="repProject"><option value="">All Projects</option></select><select id="repVendor"><option value="">All Contractors</option></select><select id="repYear"><option value="">All Years</option></select><select id="repMonth"><option value="">All Months</option>'+Array.from({length:12},(_,i)=>'<option value="'+String(i+1).padStart(2,'0')+'">'+new Date(2024,i,1).toLocaleString('en',{month:'long'})+'</option>').join('')+'</select><button class="btc-module-btn secondary" id="repCSV">Export Filtered CSV</button><button class="btc-module-btn secondary" id="repPrint">Print Report</button></div><div id="repOutput"></div></div>';
- const all=categories.flatMap(k=>records(k).map(r=>({...r,_module:k,_date:r.date||r.due||''})));
- const unique=(key)=>[...new Set(all.map(x=>String(x[key]||'').trim()).filter(Boolean))].sort();
- const opts=(id,values)=>{const el=document.getElementById(id);values.forEach(v=>el.add(new Option(v,v)))};
- opts('repProject',[...new Set([...records('projects').map(x=>x.name),...unique('project')].filter(Boolean))].sort());
- opts('repVendor',[...new Set(all.map(x=>x.vendor||x.person||x.requester).filter(Boolean))].sort());
- opts('repYear',[...new Set(all.map(x=>String(x._date).slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse());
- function filtered(){
-  const cat=document.getElementById('repCategory').value,project=document.getElementById('repProject').value,vendor=document.getElementById('repVendor').value,year=document.getElementById('repYear').value,month=document.getElementById('repMonth').value;
-  return all.filter(x=>(cat==='all'||x._module===cat)&&(!project||x.project===project)&&(!vendor||(x.vendor||x.person||x.requester)===vendor)&&(!year||String(x._date).slice(0,4)===year)&&(!month||String(x._date).slice(5,7)===month));
- }
- const columns=['Module','Date','Project','Contractor / Person','Reference','Amount','Status'];
- function renderFiltered(){
-  const rows=filtered(),sumAmt=rows.reduce((n,x)=>n+(Number(x.amount)||0),0);
-  document.getElementById('repOutput').innerHTML='<div class="btc-module-grid"><div class="btc-module-card"><small>Matching Records</small><b>'+rows.length+'</b></div><div class="btc-module-card"><small>Total Amount</small><b>'+fmt(sumAmt)+'</b></div><div class="btc-module-card"><small>Unique Projects</small><b>'+new Set(rows.map(x=>x.project).filter(Boolean)).size+'</b></div><div class="btc-module-card"><small>Unique Contractors</small><b>'+new Set(rows.map(x=>x.vendor||x.person||x.requester).filter(Boolean)).size+'</b></div></div>'+
-  '<div style="overflow:auto"><table class="btc-module-table"><thead><tr>'+columns.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr><td>'+h(labels[x._module])+'</td><td>'+h(x._date)+'</td><td>'+h(x.project)+'</td><td>'+h(x.vendor||x.person||x.requester)+'</td><td>'+h(x.name)+'</td><td>'+fmt(x.amount)+'</td><td>'+h(x.status)+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<div class="btc-module-empty">No matching records</div>');
- }
- shell.querySelectorAll('select').forEach(x=>x.addEventListener('change',renderFiltered));
- document.getElementById('repCSV').onclick=()=>{const rows=filtered();const lines=[columns,...rows.map(x=>[labels[x._module],x._date,x.project||'',x.vendor||x.person||x.requester||'',x.name||'',x.amount||'',x.status||''])];download('BTC_Filtered_Report.csv','\ufeff'+lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')};
- document.getElementById('repPrint').onclick=()=>{const rows=filtered();const w=window.open('','_blank');if(!w){alert('Allow popups to print report');return;}const html='<html><head><title>Financial Report</title><style>body{font:12px Arial;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:7px}</style></head><body><h2>Financial Report</h2><table><thead><tr>'+columns.map(c=>'<th>'+h(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr>'+[labels[x._module],x._date,x.project||'',x.vendor||x.person||x.requester||'',x.name||'',fmt(x.amount),x.status||''].map(v=>'<td>'+h(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';w.document.write(html);w.document.close();w.focus();w.print()};
- document.getElementById('btcExportAll').onclick=exportAll;renderFiltered();
-}
+// Complete PWD/RWD Master Ledger & Works Register Suite
+(function(window){
+  'use strict';
+
+  window.currentLedgerTab = window.currentLedgerTab || 'contractor';
+  window.selectedLedgerContractor = window.selectedLedgerContractor || '';
+  window.selectedLedgerProject = window.selectedLedgerProject || '';
+  window.ledgerBillSearchQuery = '';
+  window.ledgerBillTypeFilter = 'all';
+
+  // 1. Helper: Format Currency in Indian Rupees (e.g. ₹ 12,34,567.00)
+  function inr(val){
+    const n = Number(val) || 0;
+    return '₹ ' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  window.inr = inr;
+
+  function h(str){
+    if(str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // 2. Helper: Get all bills from all sources (Archive, DB, Active Draft)
+  function getAllLedgerBills(){
+    let bills = [];
+    try {
+      const raw = localStorage.getItem('btc_printed_bills_archive');
+      if(raw) bills = JSON.parse(raw);
+    } catch(e){}
+
+    const dbObj = (typeof window.db !== 'undefined' ? window.db : {}) || {};
+    if((!Array.isArray(bills) || bills.length === 0) && Array.isArray(dbObj.printedBills)){
+      bills = JSON.parse(JSON.stringify(dbObj.printedBills));
+    }
+    if(!Array.isArray(bills)) bills = [];
+
+    bills.forEach(function(b, idx){
+      b.id = b.id || ('archived-bill-' + idx);
+      b.grossAmount = Number(b.grossAmount) || 0;
+      b.deductAmount = Number(b.deductAmount) || 0;
+      b.netAmount = Number(b.netAmount) || (b.grossAmount - b.deductAmount);
+      b.billNo = b.billNo || 'Running Account Bill';
+      b.contractor = String(b.contractor || '').trim();
+      b.projectCode = String(b.projectCode || '').trim();
+      b.projectName = String(b.projectName || '').trim();
+      b.billDate = b.billDate || (b.printedAt ? b.printedAt.slice(0, 10) : '—');
+    });
+
+    // Also include active draft bill from state if it has a project
+    if(typeof window.state !== 'undefined' && window.state && window.state.roadProject){
+      const curPCode = String(window.state.roadProject).trim();
+      const curSerial = String(window.state.details && window.state.details.billserial ? window.state.details.billserial : '1st Running Account Bill').trim();
+      const exists = bills.some(function(b){
+        return String(b.projectCode).trim() === curPCode && String(b.billNo).toLowerCase() === curSerial.toLowerCase();
+      });
+      if(!exists){
+        const gross = Math.round(typeof window.total === 'function' ? window.total() : 0);
+        if(gross > 0){
+          const deduct = Math.abs(Number(window.state.summary && window.state.summary.deduct) || 0);
+          bills.unshift({
+            id: 'active-draft-bill',
+            projectCode: curPCode,
+            projectName: (window.state.details && window.state.details.work) || '',
+            billNo: curSerial + ' (Active Working Bill)',
+            agreementNo: (window.state.details && window.state.details.agreement) || '',
+            contractor: (window.state.details && window.state.details.contractor) || '',
+            billType: window.state.billType || 'maintenance',
+            period: window.state.billType === 'maintenance' ? ((window.state.maintenanceType || 'Quarter') + ' ' + (window.state.maintenanceNumber || '1')) : 'Running Bill',
+            billDate: (window.state.details && window.state.details.orderdate) || new Date().toISOString().slice(0, 10),
+            grossAmount: gross,
+            deductAmount: deduct,
+            netAmount: gross - deduct,
+            isDraft: true,
+            printedAt: new Date().toISOString(),
+            snapshot: JSON.parse(JSON.stringify(window.state))
+          });
+        }
+      }
+    }
+
+    return bills;
+  }
+  window.getAllLedgerBills = getAllLedgerBills;
+
+  // 3. Helper: Get all contractors with aggregated metrics
+  function getAllLedgerContractors(){
+    const initial = window.BTC_INITIAL_CONTRACTORS || [];
+    const allRoads = (window.ROAD_DATA || []);
+    const bills = getAllLedgerBills();
+
+    let challans = [];
+    try {
+      if(typeof window.getStockRegister === 'function'){
+        challans = window.getStockRegister().challans || [];
+      }
+    } catch(e){}
+
+    const contractorMap = new Map();
+
+    initial.forEach(function(c){
+      const key = String(c.name || '').trim();
+      if(!key) return;
+      contractorMap.set(key.toLowerCase(), {
+        name: key,
+        regNo: c.regNo || '—',
+        panNo: c.panNo || '—',
+        role: 'Contractor',
+        projects: c.projects ? JSON.parse(JSON.stringify(c.projects)) : [],
+        totalLength: Number(c.totalLength) || 0,
+        totalValue: Number(c.totalValue) || 0
+      });
+    });
+
+    allRoads.forEach(function(r){
+      const cName = String(r.contractor || '').trim();
+      if(!cName) return;
+      const lower = cName.toLowerCase();
+      if(!contractorMap.has(lower)){
+        contractorMap.set(lower, {
+          name: cName,
+          regNo: '—',
+          panNo: '—',
+          role: 'Contractor',
+          projects: [],
+          totalLength: 0,
+          totalValue: 0
+        });
+      }
+      const entry = contractorMap.get(lower);
+      const pCode = String(r.project || '').trim();
+      if(pCode && !entry.projects.some(function(p){ return String(p.code || p.project).trim() === pCode; })){
+        entry.projects.push({
+          code: pCode,
+          name: r.name || '',
+          scheme: r.scheme || 'New MR',
+          agreementNo: r.agreementNo || r.agreement || (typeof window.getExcelAgreementNo === 'function' ? window.getExcelAgreementNo(pCode) : '—'),
+          startDate: r.start || '—',
+          timelineDoc: r.timelineDoc || '—',
+          actualDoc: r.podc || r.doc || '—',
+          pdoc: r.podc || r.doc || '—',
+          length: r.length || '—',
+          agreementValue: r.agreementValue || null,
+          maintValue: r.maintValue || null,
+          status: r.status || 'Under Maintenance'
+        });
+      }
+    });
+
+    const list = Array.from(contractorMap.values());
+
+    list.forEach(function(c){
+      const cLower = c.name.toLowerCase();
+      c.bills = bills.filter(function(b){
+        return b.contractor && b.contractor.toLowerCase().includes(cLower);
+      });
+      c.totalBilledGross = c.bills.reduce(function(sum, b){ return sum + b.grossAmount; }, 0);
+      c.totalDeductions = c.bills.reduce(function(sum, b){ return sum + b.deductAmount; }, 0);
+      c.totalNetPayable = c.bills.reduce(function(sum, b){ return sum + b.netAmount; }, 0);
+
+      c.challans = challans.filter(function(ch){
+        const v = String(ch.vendor || ch.contractor || '').toLowerCase();
+        return v && (v.includes(cLower) || cLower.includes(v));
+      });
+
+      if(!c.totalLength && c.projects.length){
+        c.totalLength = c.projects.reduce(function(acc, p){ return acc + (Number(p.length) || 0); }, 0);
+      }
+      if(!c.totalValue && c.projects.length){
+        c.totalValue = c.projects.reduce(function(acc, p){ return acc + (Number(p.agreementValue) || 0); }, 0);
+      }
+    });
+
+    return list.sort(function(a, b){ return a.name.localeCompare(b.name); });
+  }
+  window.getAllLedgerContractors = getAllLedgerContractors;
+
+  // 4. Helper: Get all projects with aggregated metrics
+  function getAllLedgerProjects(){
+    const allRoads = (window.ROAD_DATA || []);
+    const bills = getAllLedgerBills();
+    let challans = [];
+    try {
+      if(typeof window.getStockRegister === 'function'){
+        challans = window.getStockRegister().challans || [];
+      }
+    } catch(e){}
+
+    return allRoads.map(function(r, idx){
+      const pCode = String(r.project || '').trim();
+      const pBills = bills.filter(function(b){
+        return String(b.projectCode).trim() === pCode || (b.projectName && r.name && b.projectName.toLowerCase() === r.name.toLowerCase());
+      });
+      const pChallans = challans.filter(function(ch){
+        return String(ch.projectCode).trim() === pCode || (ch.projectName && r.name && ch.projectName.toLowerCase() === r.name.toLowerCase());
+      });
+
+      const totalGross = pBills.reduce(function(s, b){ return s + b.grossAmount; }, 0);
+      const totalDeduct = pBills.reduce(function(s, b){ return s + b.deductAmount; }, 0);
+      const totalNet = pBills.reduce(function(s, b){ return s + b.netAmount; }, 0);
+
+      const agrValNum = Number(r.agreementValue) || 0; // in Lakhs
+      const agrValRupees = agrValNum * 100000;
+      const balanceRupees = Math.max(0, agrValRupees - totalGross);
+      const progressPct = agrValRupees > 0 ? Math.min(100, Math.round((totalGross / agrValRupees) * 100)) : 0;
+
+      const agrNo = r.agreementNo || r.agreement || (typeof window.getExcelAgreementNo === 'function' ? window.getExcelAgreementNo(pCode) : '—');
+
+      return {
+        idx: idx,
+        code: pCode,
+        name: r.name || 'Road ' + pCode,
+        block: r.block || 'Supaul',
+        scheme: r.scheme || 'New MR',
+        contractor: r.contractor || '—',
+        agreementNo: agrNo,
+        start: r.start || '—',
+        timelineDoc: r.timelineDoc || '—',
+        actualDoc: r.podc || r.doc || '—',
+        pdoc: r.podc || r.doc || '—',
+        status: r.status || 'Under Maintenance',
+        length: r.length || '—',
+        agreementValue: r.agreementValue || '—',
+        maintValue: r.maintValue || '—',
+        agrValRupees: agrValRupees,
+        bills: pBills,
+        challans: pChallans,
+        totalGross: totalGross,
+        totalDeduct: totalDeduct,
+        totalNet: totalNet,
+        balanceRupees: balanceRupees,
+        progressPct: progressPct
+      };
+    });
+  }
+  window.getAllLedgerProjects = getAllLedgerProjects;
+
+  // Interlinking Navigation Functions
+  window.openContractorLedger = function(cName){
+    window.currentLedgerTab = 'contractor';
+    if(cName) window.selectedLedgerContractor = cName;
+    if(typeof window.show === 'function') window.show('reports');
+    else renderReports('contractor', cName);
+  };
+
+  window.openProjectLedger = function(pCode){
+    window.currentLedgerTab = 'project';
+    if(pCode) window.selectedLedgerProject = pCode;
+    if(typeof window.show === 'function') window.show('reports');
+    else renderReports('project', pCode);
+  };
+
+  window.openBillWiseLedger = function(){
+    window.currentLedgerTab = 'bill';
+    if(typeof window.show === 'function') window.show('reports');
+    else renderReports('bill');
+  };
+
+  window.openBillInBillingForm = function(billId){
+    const bills = getAllLedgerBills();
+    const b = bills.find(function(x){ return x.id === billId; });
+    if(!b){ alert('Bill record not found'); return; }
+
+    if(b.snapshot && typeof window.state !== 'undefined'){
+      try {
+        Object.assign(window.state, b.snapshot);
+        if(typeof window.renderBill === 'function') window.renderBill();
+        if(typeof window.refresh === 'function') window.refresh();
+      } catch(e){}
+    } else if(b.projectCode && typeof window.chooseRoad === 'function'){
+      const roads = window.ROAD_DATA || [];
+      const idx = roads.findIndex(function(r){ return String(r.project).trim() === String(b.projectCode).trim(); });
+      if(idx >= 0){
+        window.chooseRoad(String(idx));
+      }
+    }
+
+    if(typeof window.show === 'function') window.show('bill');
+  };
+
+  window.printForm35Bill = function(billId){
+    window.openBillInBillingForm(billId);
+    setTimeout(function(){
+      if(typeof window.printAndSave === 'function') window.printAndSave();
+      else window.print();
+    }, 400);
+  };
+
+  // 5. Main Suite Render Function
+  function renderReports(targetTab, targetId){
+    if(targetTab) window.currentLedgerTab = targetTab;
+    if(targetId){
+      if(targetTab === 'contractor') window.selectedLedgerContractor = targetId;
+      if(targetTab === 'project') window.selectedLedgerProject = targetId;
+    }
+
+    const curTab = window.currentLedgerTab || 'contractor';
+    const allBills = getAllLedgerBills();
+    const allContractors = getAllLedgerContractors();
+    const allProjects = getAllLedgerProjects();
+
+    const grandTotalGross = allBills.reduce(function(s, b){ return s + b.grossAmount; }, 0);
+    const grandTotalNet = allBills.reduce(function(s, b){ return s + b.netAmount; }, 0);
+
+    const container = document.querySelector('.btc-shell-main') || document.body;
+    let shellEl = document.querySelector('.btc-modules');
+    if(!shellEl){
+      shellEl = document.createElement('section');
+      shellEl.className = 'btc-modules';
+      container.appendChild(shellEl);
+    }
+    shellEl.style.display = 'block';
+
+    let html = '<div class="btc-module-header" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;padding:16px 20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,51,102,0.06);">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">' +
+        '<div>' +
+          '<h2 style="margin:0 0 4px;font-size:20px;font-weight:800;color:#003366;display:flex;align-items:center;gap:8px;">' +
+            '<span>🏛️ PWD / RWD Master Ledger Suite</span>' +
+            '<span style="font-size:11px;background:#e8f0fe;color:#003366;padding:2px 8px;border-radius:12px;font-weight:750;border:1px solid #bfdbfe;">100% Interlinked</span>' +
+          '</h2>' +
+          '<p style="margin:0;font-size:13px;color:#475569;font-weight:600;">संवेदक-वार (Contractor) · योजना-वार (Project Works Register) · बिल-वार (Master Bill Register) सम्पूर्ण स्वचालित लेजर खाता</p>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<button type="button" class="btc-module-btn" onclick="window.printCurrentLedger()" style="background:linear-gradient(135deg,#003366,#0b427b);color:#fff;font-weight:750;padding:7px 14px;font-size:12.5px;border-radius:6px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(0,51,102,0.3);">' +
+            '<span>🖨️</span><span>Print Active Ledger</span>' +
+          '</button>' +
+          '<button type="button" class="btc-module-btn secondary" onclick="window.exportCurrentLedgerCSV()" style="background:#f8fafc;border:1.5px solid #cbd5e1;color:#1e293b;font-weight:750;padding:7px 14px;font-size:12.5px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">' +
+            '<span>📥</span><span>Export CSV</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+
+      // Top Grand Summary Metrics
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1.5px solid #f1f5f9;">' +
+        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;">' +
+          '<small style="font-size:11px;font-weight:750;color:#64748b;text-transform:uppercase;">🏢 TOTAL CONTRACTORS</small>' +
+          '<div style="font-size:18px;font-weight:800;color:#003366;margin-top:2px;">' + allContractors.length + ' Registered</div>' +
+        '</div>' +
+        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;">' +
+          '<small style="font-size:11px;font-weight:750;color:#64748b;text-transform:uppercase;">🛣️ TOTAL ROADS / PROJECTS</small>' +
+          '<div style="font-size:18px;font-weight:800;color:#003366;margin-top:2px;">' + allProjects.length + ' Projects</div>' +
+        '</div>' +
+        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;">' +
+          '<small style="font-size:11px;font-weight:750;color:#64748b;text-transform:uppercase;">📜 RECORDED BILLS</small>' +
+          '<div style="font-size:18px;font-weight:800;color:#15803d;margin-top:2px;">' + allBills.length + ' Bills</div>' +
+        '</div>' +
+        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;">' +
+          '<small style="font-size:11px;font-weight:750;color:#64748b;text-transform:uppercase;">💰 TOTAL BILLED (GROSS)</small>' +
+          '<div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">' + inr(grandTotalGross) + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    // Segmented Navigation Tabs
+    html += '<div class="btc-ledger-tabs" style="display:flex;gap:6px;background:#e2e8f0;padding:5px;border-radius:10px;margin-bottom:14px;">' +
+      '<button type="button" class="btc-ledger-nav-btn ' + (curTab === 'contractor' ? 'active' : '') + '" onclick="window.renderReports(\'contractor\')" style="flex:1;padding:9px 14px;font-size:13px;font-weight:750;border-radius:7px;border:none;cursor:pointer;transition:all 0.15s ease;' + (curTab === 'contractor' ? 'background:#003366;color:#ffffff;box-shadow:0 2px 6px rgba(0,51,102,0.3);' : 'background:transparent;color:#334155;') + '">' +
+        '📑 संवेदक लेजर (Contractor Ledger)' +
+      '</button>' +
+      '<button type="button" class="btc-ledger-nav-btn ' + (curTab === 'project' ? 'active' : '') + '" onclick="window.renderReports(\'project\')" style="flex:1;padding:9px 14px;font-size:13px;font-weight:750;border-radius:7px;border:none;cursor:pointer;transition:all 0.15s ease;' + (curTab === 'project' ? 'background:#003366;color:#ffffff;box-shadow:0 2px 6px rgba(0,51,102,0.3);' : 'background:transparent;color:#334155;') + '">' +
+        '🏗️ योजना लेजर (Project Works Register / Form-40)' +
+      '</button>' +
+      '<button type="button" class="btc-ledger-nav-btn ' + (curTab === 'bill' ? 'active' : '') + '" onclick="window.renderReports(\'bill\')" style="flex:1;padding:9px 14px;font-size:13px;font-weight:750;border-radius:7px;border:none;cursor:pointer;transition:all 0.15s ease;' + (curTab === 'bill' ? 'background:#003366;color:#ffffff;box-shadow:0 2px 6px rgba(0,51,102,0.3);' : 'background:transparent;color:#334155;') + '">' +
+        '📋 बिल मास्टर लेजर (Master Bill Register)' +
+      '</button>' +
+    '</div>';
+
+    // Body of the Active Tab
+    html += '<div id="btcLedgerBodyContainer">';
+    if(curTab === 'contractor'){
+      html += renderContractorLedgerHtml(allContractors);
+    } else if(curTab === 'project'){
+      html += renderProjectLedgerHtml(allProjects);
+    } else {
+      html += renderBillWiseLedgerHtml(allBills, allContractors, allProjects);
+    }
+    html += '</div>';
+
+    shellEl.innerHTML = html;
+
+    // Attach listeners after DOM render
+    attachLedgerDomListeners(curTab, allContractors, allProjects, allBills);
+  }
+  window.renderReports = renderReports;
+
+  // 6. View: Contractor Ledger Tab Markup
+  function renderContractorLedgerHtml(allContractors){
+    let sel = window.selectedLedgerContractor;
+    if(!sel && allContractors.length > 0){
+      sel = allContractors[0].name;
+      window.selectedLedgerContractor = sel;
+    }
+
+    let html = '<div class="btc-module-panel" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin-bottom:14px;">' +
+      // Selector Toolbar
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">' +
+        '<div style="flex:1 1 240px;">' +
+          '<label style="font-size:11.5px;font-weight:750;color:#334155;display:block;margin-bottom:4px;">🔍 SEARCH CONTRACTOR (संवेदक खोजें):</label>' +
+          '<input type="text" id="btcLedgerContractorSearch" placeholder="Type contractor name or PAN..." style="width:100%;padding:7px 12px;border:1.5px solid #94a3b8;border-radius:6px;font-size:13px;font-weight:600;box-sizing:border-box;">' +
+        '</div>' +
+        '<div style="flex:2 1 320px;">' +
+          '<label style="font-size:11.5px;font-weight:750;color:#334155;display:block;margin-bottom:4px;">📋 SELECT CONTRACTOR (संवेदक चुनें):</label>' +
+          '<select id="btcLedgerContractorSelect" style="width:100%;padding:7px 12px;border:1.5px solid #003366;border-radius:6px;font-size:13px;font-weight:700;background:#ffffff;color:#003366;box-sizing:border-box;">' +
+            allContractors.map(function(c){
+              const isSel = (c.name.toLowerCase() === String(sel).toLowerCase());
+              return '<option value="' + h(c.name) + '" ' + (isSel ? 'selected' : '') + '>' + h(c.name) + ' (' + c.projects.length + ' Roads | PAN: ' + h(c.panNo) + ')</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+      '<div id="btcLedgerContractorContent">' +
+        renderContractorLedgerContentHtml(sel, allContractors) +
+      '</div>' +
+    '</div>';
+
+    return html;
+  }
+
+  function renderContractorLedgerContentHtml(selName, allContractors){
+    const currentContractor = allContractors.find(function(c){
+      return c.name.toLowerCase() === String(selName).toLowerCase();
+    }) || allContractors[0] || {};
+
+    if(!currentContractor.name){
+      return '<div style="padding:20px;text-align:center;color:#64748b;">No contractor selected.</div>';
+    }
+
+    let html = '';
+    // Contractor KYC Profile Header Card
+    html += '<div style="background:#f0f5fa;border:1.5px solid #003366;border-radius:10px;padding:16px 20px;margin-bottom:18px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">' +
+        '<div>' +
+          '<h3 style="margin:0 0 6px;font-size:19px;font-weight:800;color:#003366;">' + h(currentContractor.name) + '</h3>' +
+          '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#334155;">' +
+            '<span>Registration No: <strong style="color:#0f172a;">' + h(currentContractor.regNo) + '</strong></span>' +
+            '<span>PAN No: <strong style="color:#0f172a;">' + h(currentContractor.panNo) + '</strong></span>' +
+            '<span>Role: <strong style="color:#15803d;background:#dcfce7;padding:1px 6px;border-radius:4px;">Verified PWD Contractor</strong></span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">' +
+          '<div style="text-align:right;"><small style="font-size:10.5px;font-weight:750;color:#64748b;text-transform:uppercase;">ASSIGNED ROADS</small><div style="font-size:16px;font-weight:800;color:#003366;">' + currentContractor.projects.length + ' Projects</div></div>' +
+          '<div style="text-align:right;"><small style="font-size:10.5px;font-weight:750;color:#64748b;text-transform:uppercase;">TOTAL ROAD LENGTH</small><div style="font-size:16px;font-weight:800;color:#059669;">' + Number(currentContractor.totalLength).toFixed(3) + ' Km</div></div>' +
+          '<div style="text-align:right;"><small style="font-size:10.5px;font-weight:750;color:#64748b;text-transform:uppercase;">TOTAL AGR. VALUE</small><div style="font-size:16px;font-weight:800;color:#0f172a;">₹ ' + Number(currentContractor.totalValue).toFixed(2) + ' Lac</div></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    // Section 1: Assigned Projects
+    html += '<div style="margin-bottom:22px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+        '<h4 style="margin:0;font-size:14px;font-weight:800;color:#003366;">🛣️ Assigned Road Projects (' + currentContractor.projects.length + ' Roads):</h4>' +
+      '</div>' +
+      '<div style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px;">' +
+        '<table class="btc-module-table" style="width:100%;border-collapse:collapse;font-size:12px;">' +
+          '<thead style="background:#003366;color:#ffffff;text-align:left;">' +
+            '<tr>' +
+              '<th style="padding:7px 10px;">#</th>' +
+              '<th style="padding:7px 10px;">Project Code</th>' +
+              '<th style="padding:7px 10px;">Road Name</th>' +
+              '<th style="padding:7px 10px;">Scheme</th>' +
+              '<th style="padding:7px 10px;">Agreement No</th>' +
+              '<th style="padding:7px 10px;">Length (Km)</th>' +
+              '<th style="padding:7px 10px;">Agr. Value (₹ Lac)</th>' +
+              '<th style="padding:7px 10px;">Timeline</th>' +
+              '<th style="padding:7px 10px;">Status</th>' +
+              '<th style="padding:7px 10px;text-align:center;">Action</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' +
+            (currentContractor.projects.length === 0 ? '<tr><td colspan="10" style="text-align:center;padding:12px;color:#64748b;">No projects linked to this contractor</td></tr>' :
+              currentContractor.projects.map(function(p, pIdx){
+                return '<tr style="border-bottom:1px solid #e2e8f0;' + (pIdx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
+                  '<td style="padding:7px 10px;color:#64748b;">' + (pIdx + 1) + '</td>' +
+                  '<td style="padding:7px 10px;"><code>' + h(p.code || '—') + '</code></td>' +
+                  '<td style="padding:7px 10px;font-weight:700;color:#0f172a;">' + h(p.name || '—') + '</td>' +
+                  '<td style="padding:7px 10px;"><span style="background:#eff6ff;color:#1e40af;padding:2px 6px;border-radius:4px;font-weight:600;">' + h(p.scheme || '—') + '</span></td>' +
+                  '<td style="padding:7px 10px;font-weight:700;color:#003366;">' + h(p.agreementNo || '—') + '</td>' +
+                  '<td style="padding:7px 10px;">' + h(p.length || '—') + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:700;">' + (p.agreementValue ? ('₹ ' + h(p.agreementValue)) : '—') + '</td>' +
+                  '<td style="padding:7px 10px;font-size:11.5px;color:#475569;">' + h(p.startDate || '—') + ' to ' + h(p.pdoc || p.actualDoc || '—') + '</td>' +
+                  '<td style="padding:7px 10px;"><span style="background:#f0fdf4;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:700;">' + h(p.status || 'Under Maintenance') + '</span></td>' +
+                  '<td style="padding:7px 10px;text-align:center;">' +
+                    '<button type="button" onclick="window.openProjectLedger(\'' + h(p.code || '') + '\')" style="background:#003366;color:#fff;border:none;border-radius:5px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">📂 Project Ledger</button>' +
+                  '</td>' +
+                '</tr>';
+              }).join('')
+            ) +
+          '</tbody>' +
+        '</table>' +
+      '</div>' +
+    '</div>';
+
+    // Section 2: Contractor Bills Ledger Table
+    html += '<div style="margin-bottom:22px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+        '<h4 style="margin:0;font-size:14px;font-weight:800;color:#003366;">📋 Billed Transactions & Payments Ledger (' + (currentContractor.bills ? currentContractor.bills.length : 0) + ' Bills):</h4>' +
+      '</div>' +
+      '<div style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px;">' +
+        '<table class="btc-module-table" style="width:100%;border-collapse:collapse;font-size:12px;">' +
+          '<thead style="background:#1e293b;color:#ffffff;text-align:left;">' +
+            '<tr>' +
+              '<th style="padding:7px 10px;">Date</th>' +
+              '<th style="padding:7px 10px;">Bill No / Serial</th>' +
+              '<th style="padding:7px 10px;">Road Name & ID</th>' +
+              '<th style="padding:7px 10px;">Agreement No</th>' +
+              '<th style="padding:7px 10px;">Period / Type</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Gross Amount</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Deductions</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Net Payable</th>' +
+              '<th style="padding:7px 10px;text-align:center;">Status</th>' +
+              '<th style="padding:7px 10px;text-align:center;">Action</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' +
+            ((!currentContractor.bills || currentContractor.bills.length === 0) ?
+              '<tr><td colspan="10" style="text-align:center;padding:14px;color:#64748b;">No bills generated yet for this contractor. When a bill is saved or printed in BTC Form-35, it auto-records here.</td></tr>' :
+              currentContractor.bills.map(function(b, bIdx){
+                return '<tr style="border-bottom:1px solid #e2e8f0;' + (bIdx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
+                  '<td style="padding:7px 10px;color:#475569;">' + h(b.billDate) + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:750;color:#003366;">' + h(b.billNo) + '</td>' +
+                  '<td style="padding:7px 10px;">' + h(b.projectName) + ' <code>' + h(b.projectCode) + '</code></td>' +
+                  '<td style="padding:7px 10px;font-weight:700;">' + h(b.agreementNo || '—') + '</td>' +
+                  '<td style="padding:7px 10px;"><span style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-weight:600;">' + h(b.period || b.billType) + '</span></td>' +
+                  '<td style="padding:7px 10px;text-align:right;font-weight:750;">' + inr(b.grossAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;">' + inr(b.deductAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;">' + inr(b.netAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:center;"><span style="background:#f0fdf4;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:700;">' + (b.isDraft ? 'Active Draft' : 'Finalized') + '</span></td>' +
+                  '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
+                    '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
+                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">🖨️ Form-35</button>' +
+                  '</td>' +
+                '</tr>';
+              }).join('') +
+              '<tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #cbd5e1;">' +
+                '<td colspan="5" style="padding:8px 10px;text-align:right;color:#0f172a;">CUMULATIVE TOTAL:</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#003366;">' + inr(currentContractor.totalBilledGross) + '</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#dc2626;">' + inr(currentContractor.totalDeductions) + '</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#15803d;">' + inr(currentContractor.totalNetPayable) + '</td>' +
+                '<td colspan="2"></td>' +
+              '</tr>'
+            ) +
+          '</tbody>' +
+        '</table>' +
+      '</div>' +
+    '</div>';
+
+    // Section 3: Material Inward / Challans for Contractor
+    if(currentContractor.challans && currentContractor.challans.length > 0){
+      html += '<div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+          '<h4 style="margin:0;font-size:14px;font-weight:800;color:#003366;">📦 Material Challan Inward Register (' + currentContractor.challans.length + ' Challans):</h4>' +
+        '</div>' +
+        '<div style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px;">' +
+          '<table class="btc-module-table" style="width:100%;border-collapse:collapse;font-size:12px;">' +
+            '<thead style="background:#047857;color:#ffffff;text-align:left;">' +
+              '<tr>' +
+                '<th style="padding:7px 10px;">Date</th>' +
+                '<th style="padding:7px 10px;">Challan No</th>' +
+                '<th style="padding:7px 10px;">Material</th>' +
+                '<th style="padding:7px 10px;">Size / Grade</th>' +
+                '<th style="padding:7px 10px;">Vehicle No</th>' +
+                '<th style="padding:7px 10px;text-align:right;">Quantity</th>' +
+                '<th style="padding:7px 10px;">Unit</th>' +
+                '<th style="padding:7px 10px;">Quarry / Source</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' +
+              currentContractor.challans.map(function(ch, cIdx){
+                return '<tr style="border-bottom:1px solid #e2e8f0;' + (cIdx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
+                  '<td style="padding:7px 10px;color:#475569;">' + h(ch.date || '—') + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:700;color:#0f172a;">' + h(ch.challanNo || ch.id || '—') + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:750;color:#047857;">' + h(ch.material || '—') + '</td>' +
+                  '<td style="padding:7px 10px;">' + h(ch.size || 'Standard') + '</td>' +
+                  '<td style="padding:7px 10px;"><code>' + h(ch.vehicle || '—') + '</code></td>' +
+                  '<td style="padding:7px 10px;text-align:right;font-weight:800;">' + (Number(ch.qty || 0).toFixed(2)) + '</td>' +
+                  '<td style="padding:7px 10px;">' + h(ch.unit || 'Cum') + '</td>' +
+                  '<td style="padding:7px 10px;color:#64748b;">' + h(ch.quarry || '—') + '</td>' +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>';
+    }
+
+    return html;
+  }
+
+  // 7. View: Project Works Register Tab Markup
+  function renderProjectLedgerHtml(allProjects){
+    let selCode = window.selectedLedgerProject;
+    if(!selCode && allProjects.length > 0){
+      selCode = allProjects[0].code;
+      window.selectedLedgerProject = selCode;
+    }
+
+    let html = '<div class="btc-module-panel" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin-bottom:14px;">' +
+      // Selector Toolbar
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">' +
+        '<div style="flex:1 1 240px;">' +
+          '<label style="font-size:11.5px;font-weight:750;color:#334155;display:block;margin-bottom:4px;">🔍 SEARCH ROAD / PROJECT (योजना खोजें):</label>' +
+          '<input type="text" id="btcLedgerProjectSearch" placeholder="Type Road Name or Project Code..." style="width:100%;padding:7px 12px;border:1.5px solid #94a3b8;border-radius:6px;font-size:13px;font-weight:600;box-sizing:border-box;">' +
+        '</div>' +
+        '<div style="flex:2 1 320px;">' +
+          '<label style="font-size:11.5px;font-weight:750;color:#334155;display:block;margin-bottom:4px;">📋 SELECT PROJECT (योजना चुनें):</label>' +
+          '<select id="btcLedgerProjectSelect" style="width:100%;padding:7px 12px;border:1.5px solid #003366;border-radius:6px;font-size:13px;font-weight:700;background:#ffffff;color:#003366;box-sizing:border-box;">' +
+            allProjects.map(function(p){
+              const isSel = (String(p.code).trim() === String(selCode).trim());
+              return '<option value="' + h(p.code) + '" ' + (isSel ? 'selected' : '') + '>' + h(p.name) + ' (' + h(p.code) + ' | Block: ' + h(p.block) + ')</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+      '<div id="btcLedgerProjectContent">' +
+        renderProjectLedgerContentHtml(selCode, allProjects) +
+      '</div>' +
+    '</div>';
+
+    return html;
+  }
+
+  function renderProjectLedgerContentHtml(selCode, allProjects){
+    const currentProject = allProjects.find(function(p){
+      return String(p.code).trim() === String(selCode).trim();
+    }) || allProjects[0] || {};
+
+    if(!currentProject.code){
+      return '<div style="padding:20px;text-align:center;color:#64748b;">No project selected.</div>';
+    }
+
+    let html = '';
+    // Project Specification & Financial Card
+    html += '<div style="background:#f0f5fa;border:1.5px solid #003366;border-radius:10px;padding:16px 20px;margin-bottom:18px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">' +
+        '<div>' +
+          '<h3 style="margin:0 0 6px;font-size:19px;font-weight:800;color:#003366;">' + h(currentProject.name) + ' <code>(' + h(currentProject.code) + ')</code></h3>' +
+          '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#334155;">' +
+            '<span>Block: <strong style="color:#0f172a;">' + h(currentProject.block) + '</strong></span>' +
+            '<span>Scheme: <strong style="color:#1e40af;background:#eff6ff;padding:1px 6px;border-radius:4px;">' + h(currentProject.scheme) + '</strong></span>' +
+            '<span>Contractor: <button type="button" onclick="window.openContractorLedger(\'' + h(currentProject.contractor) + '\')" style="background:none;border:none;color:#003366;font-weight:800;cursor:pointer;text-decoration:underline;padding:0;">👤 ' + h(currentProject.contractor) + '</button></span>' +
+            '<span>Agr No: <strong style="color:#0f172a;">' + h(currentProject.agreementNo) + '</strong></span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">' +
+          '<div style="text-align:right;"><small style="font-size:10.5px;font-weight:750;color:#64748b;text-transform:uppercase;">ROAD LENGTH</small><div style="font-size:16px;font-weight:800;color:#059669;">' + h(currentProject.length) + ' Km</div></div>' +
+          '<div style="text-align:right;"><small style="font-size:10.5px;font-weight:750;color:#64748b;text-transform:uppercase;">AGR. VALUE</small><div style="font-size:16px;font-weight:800;color:#0f172a;">₹ ' + h(currentProject.agreementValue) + ' Lac</div></div>' +
+          '<div style="text-align:right;"><small style="font-size:10.5px;font-weight:750;color:#64748b;text-transform:uppercase;">CUMULATIVE BILLED</small><div style="font-size:16px;font-weight:800;color:#15803d;">' + inr(currentProject.totalGross) + '</div></div>' +
+        '</div>' +
+      '</div>' +
+
+      // Financial Progress Bar
+      '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #cbd5e1;">' +
+        '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">' +
+          '<span>Financial Billing Progress: ' + currentProject.progressPct + '%</span>' +
+          '<span>Total Agreement: ₹ ' + h(currentProject.agreementValue) + ' Lac | Billed: ' + inr(currentProject.totalGross) + ' | Balance: ' + inr(currentProject.balanceRupees) + '</span>' +
+        '</div>' +
+        '<div style="width:100%;height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden;">' +
+          '<div style="width:' + currentProject.progressPct + '%;height:100%;background:linear-gradient(90deg,#003366,#15803d);border-radius:5px;"></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    // Bills Table for this project
+    html += '<div style="margin-bottom:22px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+        '<h4 style="margin:0;font-size:14px;font-weight:800;color:#003366;">📑 Running Account Bills & Measurements (' + currentProject.bills.length + ' Records):</h4>' +
+        '<button type="button" onclick="window.chooseRoad(\'' + currentProject.idx + '\'); window.show(\'bill\');" style="background:#15803d;color:#fff;border:none;border-radius:5px;padding:5px 12px;font-size:11.5px;font-weight:750;cursor:pointer;">➕ Open / Create Bill for this Project</button>' +
+      '</div>' +
+      '<div style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px;">' +
+        '<table class="btc-module-table" style="width:100%;border-collapse:collapse;font-size:12px;">' +
+          '<thead style="background:#003366;color:#ffffff;text-align:left;">' +
+            '<tr>' +
+              '<th style="padding:7px 10px;">Date</th>' +
+              '<th style="padding:7px 10px;">Bill Serial</th>' +
+              '<th style="padding:7px 10px;">Period / Stage</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Gross Amount</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Deductions</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Net Payable</th>' +
+              '<th style="padding:7px 10px;text-align:center;">Status</th>' +
+              '<th style="padding:7px 10px;text-align:center;">Action</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' +
+            (currentProject.bills.length === 0 ?
+              '<tr><td colspan="8" style="text-align:center;padding:14px;color:#64748b;">No bills generated for this project yet. Click "+ Open / Create Bill" above to draft a bill in Billing Form.</td></tr>' :
+              currentProject.bills.map(function(b, bIdx){
+                return '<tr style="border-bottom:1px solid #e2e8f0;' + (bIdx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
+                  '<td style="padding:7px 10px;color:#475569;">' + h(b.billDate) + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:750;color:#003366;">' + h(b.billNo) + '</td>' +
+                  '<td style="padding:7px 10px;"><span style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-weight:600;">' + h(b.period || b.billType) + '</span></td>' +
+                  '<td style="padding:7px 10px;text-align:right;font-weight:750;">' + inr(b.grossAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;">' + inr(b.deductAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;">' + inr(b.netAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:center;"><span style="background:#f0fdf4;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:700;">' + (b.isDraft ? 'Active Draft' : 'Finalized') + '</span></td>' +
+                  '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
+                    '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
+                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">🖨️ Form-35</button>' +
+                  '</td>' +
+                '</tr>';
+              }).join('') +
+              '<tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #cbd5e1;">' +
+                '<td colspan="3" style="padding:8px 10px;text-align:right;color:#0f172a;">TOTAL BILLED:</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#003366;">' + inr(currentProject.totalGross) + '</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#dc2626;">' + inr(currentProject.totalDeduct) + '</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#15803d;">' + inr(currentProject.totalNet) + '</td>' +
+                '<td colspan="2"></td>' +
+              '</tr>'
+            ) +
+          '</tbody>' +
+        '</table>' +
+      '</div>' +
+    '</div>';
+
+    // Material Consumption Register for Project
+    if(currentProject.challans && currentProject.challans.length > 0){
+      html += '<div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">' +
+          '<h4 style="margin:0;font-size:14px;font-weight:800;color:#003366;">🧱 Material Received / Consumed Register (' + currentProject.challans.length + ' Challans):</h4>' +
+        '</div>' +
+        '<div style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px;">' +
+          '<table class="btc-module-table" style="width:100%;border-collapse:collapse;font-size:12px;">' +
+            '<thead style="background:#047857;color:#ffffff;text-align:left;">' +
+              '<tr>' +
+                '<th style="padding:7px 10px;">Date</th>' +
+                '<th style="padding:7px 10px;">Challan No</th>' +
+                '<th style="padding:7px 10px;">Material</th>' +
+                '<th style="padding:7px 10px;">Size / Grade</th>' +
+                '<th style="padding:7px 10px;">Vehicle No</th>' +
+                '<th style="padding:7px 10px;text-align:right;">Quantity</th>' +
+                '<th style="padding:7px 10px;">Unit</th>' +
+                '<th style="padding:7px 10px;">Source / Quarry</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' +
+              currentProject.challans.map(function(ch, cIdx){
+                return '<tr style="border-bottom:1px solid #e2e8f0;' + (cIdx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
+                  '<td style="padding:7px 10px;color:#475569;">' + h(ch.date || '—') + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:700;color:#0f172a;">' + h(ch.challanNo || ch.id || '—') + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:750;color:#047857;">' + h(ch.material || '—') + '</td>' +
+                  '<td style="padding:7px 10px;">' + h(ch.size || 'Standard') + '</td>' +
+                  '<td style="padding:7px 10px;"><code>' + h(ch.vehicle || '—') + '</code></td>' +
+                  '<td style="padding:7px 10px;text-align:right;font-weight:800;">' + (Number(ch.qty || 0).toFixed(2)) + '</td>' +
+                  '<td style="padding:7px 10px;">' + h(ch.unit || 'Cum') + '</td>' +
+                  '<td style="padding:7px 10px;color:#64748b;">' + h(ch.quarry || '—') + '</td>' +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>';
+    }
+
+    return html;
+  }
+
+  // 8. View: Bill-wise Master Ledger Tab Markup
+  function renderBillWiseLedgerHtml(allBills, allContractors, allProjects){
+    let filteredBills = allBills;
+    const q = (window.ledgerBillSearchQuery || '').toLowerCase().trim();
+    const typeF = window.ledgerBillTypeFilter || 'all';
+
+    if(typeF !== 'all'){
+      filteredBills = filteredBills.filter(function(b){
+        const bt = (b.billType || '').toLowerCase();
+        if(typeF === 'maintenance') return bt.includes('maint');
+        if(typeF === 'running') return bt.includes('run') || !bt.includes('maint');
+        if(typeF === 'draft') return b.isDraft;
+        return true;
+      });
+    }
+
+    if(q){
+      filteredBills = filteredBills.filter(function(b){
+        return (b.billNo && b.billNo.toLowerCase().includes(q)) ||
+               (b.projectName && b.projectName.toLowerCase().includes(q)) ||
+               (b.projectCode && b.projectCode.toLowerCase().includes(q)) ||
+               (b.contractor && b.contractor.toLowerCase().includes(q)) ||
+               (b.agreementNo && b.agreementNo.toLowerCase().includes(q));
+      });
+    }
+
+    const totalGross = filteredBills.reduce(function(s, b){ return s + b.grossAmount; }, 0);
+    const totalDeduct = filteredBills.reduce(function(s, b){ return s + b.deductAmount; }, 0);
+    const totalNet = filteredBills.reduce(function(s, b){ return s + b.netAmount; }, 0);
+
+    let html = '<div class="btc-module-panel" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin-bottom:14px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">' +
+        '<div>' +
+          '<h3 style="margin:0;font-size:17px;font-weight:800;color:#003366;">📋 Master Billing Register (सम्पूर्ण बिल खाता बही)</h3>' +
+          '<p style="margin:2px 0 0;font-size:12px;color:#64748b;">All finalized BTC Form-35 bills & active measurements, fully linked to Road Works & Contractor Accounts</p>' +
+        '</div>' +
+        '<div style="font-size:12.5px;color:#475569;font-weight:700;background:#f8fafc;padding:6px 12px;border-radius:6px;border:1px solid #e2e8f0;">' +
+          'Showing: <span style="color:#003366;">' + filteredBills.length + ' of ' + allBills.length + ' Bills</span> | Gross: <span style="color:#0f172a;">' + inr(totalGross) + '</span> | Net: <span style="color:#15803d;">' + inr(totalNet) + '</span>' +
+        '</div>' +
+      '</div>' +
+
+      // Filter Toolbar
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;">' +
+        '<div style="flex:2 1 240px;">' +
+          '<input type="text" id="btcLedgerBillSearch" placeholder="🔍 Search by Bill No, Road, Contractor, Agreement..." value="' + h(window.ledgerBillSearchQuery || '') + '" style="width:100%;padding:6px 12px;border:1.5px solid #94a3b8;border-radius:6px;font-size:12.5px;box-sizing:border-box;">' +
+        '</div>' +
+        '<div style="flex:1 1 160px;">' +
+          '<select id="btcLedgerBillTypeFilter" style="width:100%;padding:6px 10px;border:1.5px solid #003366;border-radius:6px;font-size:12.5px;font-weight:700;background:#ffffff;color:#003366;box-sizing:border-box;">' +
+            '<option value="all" ' + (typeF === 'all' ? 'selected' : '') + '>All Bill Types</option>' +
+            '<option value="maintenance" ' + (typeF === 'maintenance' ? 'selected' : '') + '>Maintenance Bills</option>' +
+            '<option value="running" ' + (typeF === 'running' ? 'selected' : '') + '>Running Account Bills</option>' +
+            '<option value="draft" ' + (typeF === 'draft' ? 'selected' : '') + '>Active Working Drafts</option>' +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+
+      // Table of All Bills
+      '<div id="btcLedgerBillsTableContainer" style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px;">' +
+        '<table class="btc-module-table" style="width:100%;border-collapse:collapse;font-size:12px;">' +
+          '<thead style="background:#003366;color:#ffffff;text-align:left;">' +
+            '<tr>' +
+              '<th style="padding:7px 10px;">#</th>' +
+              '<th style="padding:7px 10px;">Date</th>' +
+              '<th style="padding:7px 10px;">Bill No / Serial</th>' +
+              '<th style="padding:7px 10px;">Road Name & ID</th>' +
+              '<th style="padding:7px 10px;">Contractor</th>' +
+              '<th style="padding:7px 10px;">Agreement No</th>' +
+              '<th style="padding:7px 10px;">Type / Period</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Gross Amount</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Deductions</th>' +
+              '<th style="padding:7px 10px;text-align:right;">Net Payable</th>' +
+              '<th style="padding:7px 10px;text-align:center;">Action</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' +
+            (filteredBills.length === 0 ?
+              '<tr><td colspan="11" style="text-align:center;padding:16px;color:#64748b;">No bills found matching your search. Create and print bills in BTC Form-35 to auto-populate this master register.</td></tr>' :
+              filteredBills.map(function(b, idx){
+                return '<tr style="border-bottom:1px solid #e2e8f0;' + (idx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
+                  '<td style="padding:7px 10px;color:#64748b;">' + (idx + 1) + '</td>' +
+                  '<td style="padding:7px 10px;color:#475569;">' + h(b.billDate) + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:750;color:#003366;">' + h(b.billNo) + '</td>' +
+                  '<td style="padding:7px 10px;">' +
+                    '<button type="button" onclick="window.openProjectLedger(\'' + h(b.projectCode) + '\')" style="background:none;border:none;color:#003366;font-weight:700;cursor:pointer;text-align:left;padding:0;text-decoration:underline;">' + h(b.projectName || 'Road ' + b.projectCode) + '</button>' +
+                    ' <code>' + h(b.projectCode) + '</code>' +
+                  '</td>' +
+                  '<td style="padding:7px 10px;">' +
+                    '<button type="button" onclick="window.openContractorLedger(\'' + h(b.contractor) + '\')" style="background:none;border:none;color:#0369a1;font-weight:700;cursor:pointer;text-align:left;padding:0;text-decoration:underline;">👤 ' + h(b.contractor || '—') + '</button>' +
+                  '</td>' +
+                  '<td style="padding:7px 10px;font-weight:700;">' + h(b.agreementNo || '—') + '</td>' +
+                  '<td style="padding:7px 10px;"><span style="background:#eff6ff;color:#1e40af;padding:2px 6px;border-radius:4px;font-weight:600;">' + h(b.period || b.billType) + '</span></td>' +
+                  '<td style="padding:7px 10px;text-align:right;font-weight:750;">' + inr(b.grossAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;">' + inr(b.deductAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;">' + inr(b.netAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
+                    '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
+                    '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">🖨️ Form-35</button>' +
+                  '</td>' +
+                '</tr>';
+              }).join('') +
+              '<tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #cbd5e1;">' +
+                '<td colspan="7" style="padding:8px 10px;text-align:right;color:#0f172a;">FILTERED TOTAL:</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#003366;">' + inr(totalGross) + '</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#dc2626;">' + inr(totalDeduct) + '</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#15803d;">' + inr(totalNet) + '</td>' +
+                '<td></td>' +
+              '</tr>'
+            ) +
+          '</tbody>' +
+        '</table>' +
+      '</div>' +
+    '</div>';
+
+    return html;
+  }
+
+  // 9. Attach Search & Filter Listeners (Fluid, preserves input focus)
+  function attachLedgerDomListeners(curTab, allContractors, allProjects, allBills){
+    if(curTab === 'contractor'){
+      const searchInp = document.getElementById('btcLedgerContractorSearch');
+      const selectEl = document.getElementById('btcLedgerContractorSelect');
+      const contentEl = document.getElementById('btcLedgerContractorContent');
+
+      if(searchInp && selectEl && contentEl){
+        searchInp.oninput = function(){
+          const q = this.value.trim().toLowerCase();
+          const filtered = allContractors.filter(function(c){
+            return c.name.toLowerCase().includes(q) || c.panNo.toLowerCase().includes(q) || c.regNo.toLowerCase().includes(q);
+          });
+          selectEl.innerHTML = (filtered.length ? filtered : allContractors).map(function(c){
+            return '<option value="' + h(c.name) + '">' + h(c.name) + ' (' + c.projects.length + ' Roads | PAN: ' + h(c.panNo) + ')</option>';
+          }).join('');
+
+          if(filtered.length > 0){
+            window.selectedLedgerContractor = filtered[0].name;
+            contentEl.innerHTML = renderContractorLedgerContentHtml(filtered[0].name, allContractors);
+          }
+        };
+
+        selectEl.onchange = function(){
+          window.selectedLedgerContractor = this.value;
+          contentEl.innerHTML = renderContractorLedgerContentHtml(this.value, allContractors);
+        };
+      }
+    } else if(curTab === 'project'){
+      const searchInp = document.getElementById('btcLedgerProjectSearch');
+      const selectEl = document.getElementById('btcLedgerProjectSelect');
+      const contentEl = document.getElementById('btcLedgerProjectContent');
+
+      if(searchInp && selectEl && contentEl){
+        searchInp.oninput = function(){
+          const q = this.value.trim().toLowerCase();
+          const filtered = allProjects.filter(function(p){
+            return p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || p.contractor.toLowerCase().includes(q) || p.block.toLowerCase().includes(q);
+          });
+          selectEl.innerHTML = (filtered.length ? filtered : allProjects).map(function(p){
+            return '<option value="' + h(p.code) + '">' + h(p.name) + ' (' + h(p.code) + ' | Block: ' + h(p.block) + ')</option>';
+          }).join('');
+
+          if(filtered.length > 0){
+            window.selectedLedgerProject = filtered[0].code;
+            contentEl.innerHTML = renderProjectLedgerContentHtml(filtered[0].code, allProjects);
+          }
+        };
+
+        selectEl.onchange = function(){
+          window.selectedLedgerProject = this.value;
+          contentEl.innerHTML = renderProjectLedgerContentHtml(this.value, allProjects);
+        };
+      }
+    } else if(curTab === 'bill'){
+      const searchInp = document.getElementById('btcLedgerBillSearch');
+      const typeSel = document.getElementById('btcLedgerBillTypeFilter');
+
+      if(searchInp){
+        searchInp.oninput = function(){
+          window.ledgerBillSearchQuery = this.value;
+          const container = document.getElementById('btcLedgerBodyContainer');
+          if(container){
+            container.innerHTML = renderBillWiseLedgerHtml(allBills, allContractors, allProjects);
+            const newSearch = document.getElementById('btcLedgerBillSearch');
+            if(newSearch){
+              newSearch.focus();
+              const len = newSearch.value.length;
+              newSearch.setSelectionRange(len, len);
+            }
+            attachLedgerDomListeners('bill', allContractors, allProjects, allBills);
+          }
+        };
+      }
+      if(typeSel){
+        typeSel.onchange = function(){
+          window.ledgerBillTypeFilter = this.value;
+          const container = document.getElementById('btcLedgerBodyContainer');
+          if(container){
+            container.innerHTML = renderBillWiseLedgerHtml(allBills, allContractors, allProjects);
+            attachLedgerDomListeners('bill', allContractors, allProjects, allBills);
+          }
+        };
+      }
+    }
+  }
+
+  // 10. Printable Official Government Ledger
+  window.printCurrentLedger = function(){
+    const printContent = document.getElementById('btcLedgerBodyContainer');
+    if(!printContent){ alert('Ledger content not ready'); return; }
+
+    const w = window.open('', '_blank');
+    if(!w){ alert('Pop-up blocked. Please allow pop-ups for this site.'); return; }
+
+    const curTab = window.currentLedgerTab || 'contractor';
+    const tabName = (curTab === 'contractor' ? ('Contractor Ledger - ' + (window.selectedLedgerContractor || '')) :
+                    (curTab === 'project' ? ('Project Works Register - ' + (window.selectedLedgerProject || '')) : 'Master Billing Register'));
+
+    w.document.write('<!DOCTYPE html><html><head><title>' + tabName + '</title>' +
+      '<style>' +
+        '@page { size: A4 landscape; margin: 10mm; }' +
+        'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #000; margin: 0; padding: 12px; font-size: 11px; }' +
+        '.gov-header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }' +
+        '.gov-header h2 { margin: 0 0 2px; font-size: 16px; text-transform: uppercase; }' +
+        '.gov-header h3 { margin: 0 0 4px; font-size: 13px; font-weight: normal; }' +
+        'table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }' +
+        'th, td { border: 1px solid #444; padding: 5px 7px; text-align: left; }' +
+        'th { background: #f0f0f0 !important; color: #000 !important; font-weight: bold; }' +
+        'button, select, input { display: none !important; }' +
+        '.no-print { display: none !important; }' +
+      '</style>' +
+      '</head><body>' +
+      '<div class="gov-header">' +
+        '<h2>Government of Bihar · Rural Works Department (R.W.D.)</h2>' +
+        '<h3>' + tabName + ' (Official Works Register)</h3>' +
+        '<small>Generated on: ' + new Date().toLocaleString('en-IN') + '</small>' +
+      '</div>' +
+      printContent.innerHTML +
+      '</body></html>');
+
+    w.document.close();
+    setTimeout(function(){
+      w.focus();
+      w.print();
+    }, 500);
+  };
+
+  // 11. CSV Export for Ledger
+  window.exportCurrentLedgerCSV = function(){
+    const curTab = window.currentLedgerTab || 'contractor';
+    let rows = [];
+    let filename = 'Ledger_Export.csv';
+
+    if(curTab === 'contractor'){
+      const allC = getAllLedgerContractors();
+      const sel = allC.find(function(c){ return c.name.toLowerCase() === String(window.selectedLedgerContractor).toLowerCase(); }) || allC[0];
+      if(!sel) return;
+      filename = 'Contractor_Ledger_' + sel.name.replace(/[^a-zA-Z0-9]/g, '_') + '.csv';
+
+      rows.push(['CONTRACTOR PROFILE & LEDGER', sel.name]);
+      rows.push(['Registration No', sel.regNo, 'PAN No', sel.panNo]);
+      rows.push(['Total Assigned Projects', sel.projects.length, 'Total Length (Km)', sel.totalLength, 'Total Value (Lac)', sel.totalValue]);
+      rows.push([]);
+      rows.push(['ASSIGNED PROJECTS']);
+      rows.push(['#', 'Project Code', 'Road Name', 'Scheme', 'Agreement No', 'Length (Km)', 'Agreement Value (Lac)', 'Status']);
+      sel.projects.forEach(function(p, i){
+        rows.push([i+1, p.code, p.name, p.scheme, p.agreementNo, p.length, p.agreementValue, p.status]);
+      });
+      rows.push([]);
+      rows.push(['BILLED TRANSACTIONS']);
+      rows.push(['#', 'Date', 'Bill No', 'Road Name', 'Project Code', 'Agreement No', 'Period / Type', 'Gross Amount (Rs)', 'Deductions (Rs)', 'Net Payable (Rs)']);
+      (sel.bills || []).forEach(function(b, i){
+        rows.push([i+1, b.billDate, b.billNo, b.projectName, b.projectCode, b.agreementNo, b.period, b.grossAmount, b.deductAmount, b.netAmount]);
+      });
+      rows.push(['TOTAL', '', '', '', '', '', '', sel.totalBilledGross, sel.totalDeductions, sel.totalNetPayable]);
+    } else if(curTab === 'project'){
+      const allP = getAllLedgerProjects();
+      const sel = allP.find(function(p){ return String(p.code).trim() === String(window.selectedLedgerProject).trim(); }) || allP[0];
+      if(!sel) return;
+      filename = 'Project_Works_Register_' + sel.code + '.csv';
+
+      rows.push(['PROJECT WORKS REGISTER (FORM-40)', sel.name, sel.code]);
+      rows.push(['Block', sel.block, 'Scheme', sel.scheme, 'Contractor', sel.contractor]);
+      rows.push(['Agreement No', sel.agreementNo, 'Agreement Value (Lac)', sel.agreementValue, 'Road Length (Km)', sel.length]);
+      rows.push([]);
+      rows.push(['RUNNING ACCOUNT BILLS & MEASUREMENTS']);
+      rows.push(['#', 'Date', 'Bill Serial', 'Period / Stage', 'Gross Amount (Rs)', 'Deductions (Rs)', 'Net Payable (Rs)', 'Status']);
+      sel.bills.forEach(function(b, i){
+        rows.push([i+1, b.billDate, b.billNo, b.period, b.grossAmount, b.deductAmount, b.netAmount, b.isDraft ? 'Draft' : 'Finalized']);
+      });
+      rows.push(['TOTAL BILLED', '', '', '', sel.totalGross, sel.totalDeduct, sel.totalNet, '']);
+    } else {
+      const allB = getAllLedgerBills();
+      filename = 'Master_Bills_Register.csv';
+      rows.push(['MASTER BILLING REGISTER']);
+      rows.push(['#', 'Date', 'Bill No / Serial', 'Road Name', 'Project Code', 'Contractor', 'Agreement No', 'Type / Period', 'Gross Amount (Rs)', 'Deductions (Rs)', 'Net Payable (Rs)']);
+      allB.forEach(function(b, i){
+        rows.push([i+1, b.billDate, b.billNo, b.projectName, b.projectCode, b.contractor, b.agreementNo, b.period, b.grossAmount, b.deductAmount, b.netAmount]);
+      });
+    }
+
+    const csvContent = rows.map(function(r){
+      return r.map(function(c){
+        return '"' + String(c ?? '').replace(/"/g, '""') + '"';
+      }).join(',');
+    }).join('\\r\\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  console.log('Complete Master Ledger Suite loaded successfully');
+})(typeof window !== 'undefined' ? window : globalThis);
+
+window.renderContractorProjects = function(){ window.openContractorLedger(); };
+
 function exportAll(){download('BTC_SiteSetu_Backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,modules:db,exportedAt:new Date().toISOString()},null,2),'application/json')}
 function renderSettings(){shell.innerHTML='<div class="btc-module-header"><div><h2>Settings & Backup</h2><p>Manage offline records stored in this browser</p></div></div><div class="btc-module-panel"><h3>Data Backup</h3><p>Records are saved in this browser only. Export a backup regularly; browser clearing or changing computers can erase local data.</p><button class="btc-module-btn" id="btcBackup">Download JSON Backup</button> <button class="btc-module-btn secondary" id="btcRestore">Import JSON Backup</button><input type="file" accept=".json,application/json" id="btcRestoreFile" hidden><p style="font-size:12px;color:#64748b">BTC Form-35 bill storage is separate and unchanged. This backup covers the new dashboard modules only.</p></div><div class="btc-module-panel"><h3>About</h3><p>Offline HTML management dashboard · No server, user accounts, real approval workflow, bank sync or cross-device sharing.</p></div>';document.getElementById('btcBackup').onclick=exportAll;document.getElementById('btcRestore').onclick=()=>document.getElementById('btcRestoreFile').click();document.getElementById('btcRestoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.modules||!Object.keys(definitions).filter(k=>k!=='items').every(k=>Array.isArray(o.modules[k])))throw Error('Invalid module backup');if(!confirm('Replace all dashboard module records with imported backup?'))return;const existingItems=db.items;const existingSeed=db.itemsSeedVersion;db=o.modules;if(!Array.isArray(db.items)){db.items=existingItems;db.itemsSeedVersion=existingSeed;}saveDB();renderSettings();alert('Dashboard records restored.')}catch(err){alert('Import failed: '+err.message)}}}
 // Default landing screen: dashboard, while original bill entry and print preview remain untouched.
@@ -13466,7 +14517,7 @@ function renderStockRegister(){
             '<span>📐 Size-Wise SOR Rates (₹ / Cum) for SOR ' + h(activeYear) + ':</span>' +
             '<span style="font-size:10.5px;font-weight:700;color:#059669;">● Instant Auto-Save</span>' +
           '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:6px;">';
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:6px;">';
         
         mat.sizes.forEach(function(s){
           const sKey = 'Stone Chips (' + s + ')';
@@ -13481,7 +14532,7 @@ function renderStockRegister(){
           }
           }
           sizeRateSection += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:6px;padding:6px 10px;box-shadow:0 1px 3px rgba(0,0,0,0.03);">' +
-            '<span style="font-size:12px;font-weight:700;color:#1e293b;white-space:normal;line-height:1.25;flex:1 1 auto;" title="' + h(s) + '">' + h(s) + ':</span>' +
+            '<span style="font-size:12px;font-weight:700;color:#1e293b;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;word-break:break-word !important;line-height:1.25;flex:1 1 auto;" title="' + h(s) + '">' + h(s) + ':</span>' +
             '<input type="number" step="0.01" value="' + Number(defaultRate).toFixed(2) + '" ' +
               'style="width:80px;flex-shrink:0;padding:4px 6px;font-size:12px;text-align:right;font-weight:800;border:1.5px solid #94a3b8;border-radius:4px;background:#f8fafc;color:#0f172a;" ' +
               'oninput="window.mbUpdateYearlyMaterialRate(\'' + h(activeYear) + '\', \'' + h(sKey) + '\', this.value); window.mbUpdateYearlyMaterialRate(\'' + h(activeYear) + '\', \'Stone Chips__\' + \'' + h(s) + '\', this.value);" ' +
