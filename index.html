@@ -8316,11 +8316,6 @@ window.addEventListener('beforeunload', function(e){
 // (Users can save/sync manually via the Save button)
 
 window.mbInstantSaveAll = async function(){
-  const hasDirty = !!window.__hasUnsavedChanges || (window.mbBackend && typeof window.mbBackend.dirty === 'function' && window.mbBackend.dirty());
-  if(!hasDirty){
-    if(typeof window.btcSetDirtyState === 'function') window.btcSetDirtyState(false);
-    return;
-  }
   window.__hasUserEditedLocally = true;
   const btn = document.getElementById('btcFloatingSaveBtn');
   const allBtns = document.querySelectorAll('.btc-instant-save-pill, .btc-floating-save-btn');
