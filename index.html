@@ -7233,7 +7233,7 @@ window.btcUpdateTopNavbar = function(name){
   const menuItems = [
     { id: 'bill', label: 'Bill Form', icon: '📋' },
     { id: 'mb', label: 'MB', icon: '▤' },
-    { id: 'materials', label: 'Material & S.Fee', icon: '▥', badge: 'Project' },
+    { id: 'materials', label: 'S.Fee', icon: '▥', badge: 'Project' },
     { id: 'items', label: 'Project Items', icon: '📦' }
   ];
 
@@ -13241,7 +13241,7 @@ div.scroll:has(table.btc-excel-table) {
           html += '<tr style="border-bottom:1px solid #e2e8f0;background:' + rowBg + ';">';
           if(isFirst){
             html += '<td rowspan="' + numMats + '" style="text-align:center;color:#64748b;font-weight:700;padding:8px 4px;border:1px solid #e2e8f0;vertical-align:middle;">' + rowCounter + '</td>' +
-              '<td rowspan="' + numMats + '" style="font-weight:750;color:#0f172a;padding:8px 10px;border:1px solid #e2e8f0;vertical-align:middle;line-height:1.35;">' + h(item.shortName || item.name) + '</td>' +
+              '<td rowspan="' + numMats + '" style="font-weight:750;color:#0f172a;padding:8px 10px;border:1px solid #e2e8f0;vertical-align:middle;line-height:1.35;">' + h(item.shortName || item.name) + ' <button type="button" class="no-print" onclick="window.mbOpenItemMaterialsModal(\'' + h(item.id || item.shortName || item.name) + '\')" style="margin-left:4px;padding:2px 6px;font-size:10px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:4px;cursor:pointer;" title="Edit Material & Coefficient">✏️ Coeff</button></td>' +
               '<td rowspan="' + numMats + '" style="text-align:right;font-weight:700;color:#0f172a;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;vertical-align:middle;">' + item.executedQty.toFixed(3) + ' <span style="color:#64748b;font-size:10.5px;">' + h(item.unit) + '</span></td>';
           }
 
