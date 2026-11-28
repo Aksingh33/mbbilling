@@ -2731,6 +2731,9 @@ body #detailsEntry label:has(input[data-key="billserial"]) {
     padding: 0 !important;
     max-width: 100% !important;
   }
+  body.btc-print-consolidated-only .btc-itemwise-statement {
+    display: none !important;
+  }
 }
 
 /* Universal Modal & Hidden Rule Enforcement */
@@ -13331,7 +13334,7 @@ div.scroll:has(table.btc-excel-table) {
         return rank(a) - rank(b);
       });
       if(matSummaryList.length > 0){
-        html += '<div style="margin-top:18px;border:1.5px solid #003366;border-radius:8px;overflow:hidden;">' +
+        html += '<div id="btcConsolidatedSummaryBox" style="margin-top:18px;border:1.5px solid #003366;border-radius:8px;overflow:hidden;">' +
           '<div style="background:#003366;color:#ffffff;padding:8px 14px;font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:center;">' +
             '<span>📊 Consolidated Material Summary (MB Entry Ready)</span>' +
             '<span style="font-size:11px;font-weight:600;opacity:0.9;">' + matSummaryList.length + ' Materials</span>' +
@@ -13379,6 +13382,9 @@ div.scroll:has(table.btc-excel-table) {
               '</tr>' +
             '</tfoot>' +
           '</table>' +
+        '</div>' +
+        '<div class="no-print" style="margin-top:10px;display:flex;justify-content:flex-end;">' +
+          '<button type="button" class="btc-module-btn primary" onclick="window.mbPrintConsolidatedSummary()" style="background:#003366;color:#fff;font-weight:700;padding:7px 16px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;">🖨️ Print Consolidated Summary</button>' +
         '</div>';
       }
 
@@ -13392,6 +13398,13 @@ div.scroll:has(table.btc-excel-table) {
     const shell = document.getElementById('btcModules') || (typeof window !== 'undefined' ? window.shell : null) || document.querySelector('.btc-modules');
     if(shell) shell.innerHTML = html;
   }
+  window.mbPrintConsolidatedSummary = function(){
+    document.body.classList.add('btc-print-materials-active', 'btc-print-consolidated-only');
+    window.print();
+    setTimeout(function(){
+      document.body.classList.remove('btc-print-materials-active', 'btc-print-consolidated-only');
+    }, 1200);
+  };
   window.mbPrintMaterialStatement = function(){
     document.body.classList.add('btc-print-materials-active');
     window.print();
