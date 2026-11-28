@@ -8561,6 +8561,17 @@ function openForm(k,id){
    if(records('items').some(x=>x.id!==id&&itemIdentity(x)===itemIdentity(obj)))return fail('Duplicate item: this description and unit already exist in Items. Edit the existing item instead.');
    obj.shortName=String(obj.shortName||'').trim()||itemShortName(obj);obj.locked=old.locked===true;
   }
+  if(recordKey!=='items'){
+   const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+   const dup=(db[recordKey]||[]).find(x=>x.id!==id&&(
+    (recordKey==='projects'&&((obj.code&&norm(x.code)===norm(obj.code))||(obj.name&&norm(x.name)===norm(obj.name))))||
+    (recordKey==='contacts'&&obj.name&&norm(x.name)===norm(obj.name))||
+    (recordKey!=='projects'&&recordKey!=='contacts'&&obj.name&&norm(x.name)===norm(obj.name)&&norm(x.project)===norm(obj.project))
+   ));
+   if(dup){
+    if(!confirm('⚠️ Duplicate Warning: "'+(obj.name||obj.code)+'" already exists! Kya aap phir bhi save karna chahte hain?')) return;
+   }
+  }
   if(recordKey==='projects'){
    obj.status=calcProjectMaintenanceStatus(obj.podc,obj.scheme,obj.status);
    obj.pdocImportVersion='supaul-pdoc-20261101';
