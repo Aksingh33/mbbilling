@@ -13321,10 +13321,14 @@ div.scroll:has(table.btc-excel-table) {
                 const breakupHtml = ms.parts.length > 0
                   ? '<div style="font-size:11px;color:#475569;font-weight:500;margin-top:3px;line-height:1.35;">' + ms.parts.map(h).join(' + ') + '</div>'
                   : '';
+                const isCementKg = /cement/i.test(ms.mat) && /^kg$/i.test(String(ms.unit || '').trim());
+                const dispQty = isCementKg ? (ms.qty / 50).toFixed(2) : ms.qty.toFixed(3);
+                const dispUnit = isCementKg ? 'Bags' : ms.unit;
+                const kgNote = isCementKg ? '<div style="font-size:10px;color:#64748b;font-weight:500;">(' + ms.qty.toFixed(1) + ' KG ÷ 50)</div>' : '';
                 return '<tr style="background:' + (idx % 2 === 1 ? '#f8fafc' : '#ffffff') + ';">' +
                   '<td style="text-align:center;padding:7px 6px;border:1px solid #e2e8f0;color:#64748b;font-weight:700;vertical-align:top;">' + (idx + 1) + '</td>' +
                   '<td style="padding:7px 10px;border:1px solid #e2e8f0;font-weight:750;color:#0f172a;">' + h(ms.mat) + breakupHtml + '</td>' +
-                  '<td style="text-align:right;padding:7px 10px;border:1px solid #e2e8f0;font-weight:800;color:' + (ms.isBitumen ? '#92400e' : '#1e40af') + ';white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top;">' + ms.qty.toFixed(3) + ' <span style="font-size:10.5px;color:#64748b;">' + h(ms.unit) + '</span></td>' +
+                  '<td style="text-align:right;padding:7px 10px;border:1px solid #e2e8f0;font-weight:800;color:' + (ms.isBitumen ? '#92400e' : '#1e40af') + ';white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top;">' + dispQty + ' <span style="font-size:10.5px;color:#64748b;">' + h(dispUnit) + '</span>' + kgNote + '</td>' +
                   '<td style="text-align:right;padding:7px 10px;border:1px solid #e2e8f0;color:#475569;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top;">' + (ms.isBitumen ? '—' : ('₹ ' + fmtInr(ms.rate))) + '</td>' +
                   '<td style="text-align:right;padding:7px 10px;border:1px solid #e2e8f0;font-weight:800;color:' + (ms.isBitumen ? '#94a3b8' : '#15803d') + ';white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top;">' + (ms.isBitumen ? '—' : ('₹ ' + fmtInr(ms.amount))) + '</td>' +
                 '</tr>';
