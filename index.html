@@ -459,6 +459,21 @@ body{background:#f1f5f9!important;color:#0f172a!important;font-family:-apple-sys
 @media screen and (max-width:1100px){.btc-dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media screen and (max-width:720px){.btc-shell-sidebar{width:62px;padding:14px 5px}.btc-brand{font-size:0;padding:6px}.btc-brand small,.btc-side-link .btc-nav-text,.btc-nav-label{display:none}.btc-side-link{justify-content:center}.btc-shell-main{margin-left:62px}.btc-shell-top{padding:12px}.btc-dashboard-cards{padding:10px;gap:8px}.btc-stat{padding:10px}.btc-stat-value{font-size:16px}.toolbar,.entry{margin:10px!important}.entry #maintenanceUI .entry-grid{grid-template-columns:1fr!important}}
 @media print{.btc-shell-sidebar,.btc-shell-top,.btc-shell-tabs,.btc-dashboard-cards,.btc-print-heading{display:none!important}.btc-shell-main{margin:0!important;padding:0!important;display:contents!important}}
+/* Sidebar Menu Groups & Submenus */
+.btc-nav-group{margin:4px 0}
+.btc-nav-group-header{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:#1e293b;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left;transition:background .15s ease,color .15s ease}
+.btc-nav-group-header:hover{background:#e6eeff;color:#1e40af}
+.btc-nav-group.has-active>.btc-nav-group-header{color:#1e40af;background:#e0ebff}
+.btc-group-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.btc-group-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btc-group-count{font-size:10px;font-weight:700;color:#475569;background:#dbeafe;padding:1px 6px;border-radius:10px;flex-shrink:0}
+.btc-group-arrow{font-size:10px;color:#64748b;transition:transform .18s ease;flex-shrink:0}
+.btc-nav-group.open>.btc-nav-group-header .btc-group-arrow{transform:rotate(90deg);color:#1e40af}
+.btc-nav-submenu{display:none;flex-direction:column;gap:2px;margin:2px 0 4px 12px;padding-left:8px;border-left:2px solid #cbd5e1}
+.btc-nav-group.open>.btc-nav-submenu{display:flex}
+.btc-sub-link{padding:7px 10px!important;font-size:12.5px!important;min-height:34px!important;color:#334155!important}
+.btc-sub-link:hover{color:#1e40af!important}
+@media screen and (max-width:720px){.btc-group-title,.btc-group-count,.btc-group-arrow{display:none}.btc-nav-submenu{margin-left:0;padding-left:0;border-left:0}}
 </style>
 <style id="btc-final-sticky-and-fullpage">
 @media screen{
@@ -7102,10 +7117,43 @@ const shell=document.createElement('section');shell.className='btc-modules';shel
 const names=['stock','materials_master','challan_entry','items','masteritems','aboutproject','dlp','contractorprojects','overview','mb','projects','tasks','materials','drawings','vendors','expenses','advances','payments','approvals','reports','inventory','equipment','contacts','documents','settings'];
 const labels={materials_master:'Materials',challan_entry:'Challan Entry',stock:'Stock Register',items:'Project Items',aboutproject:'About Project',dlp:'Out of DLP',contractorprojects:'Contractor-wise Projects',overview:'Overview',reports:'Reports',settings:'Settings',...Object.fromEntries(Object.entries(definitions).map(([k,v])=>[k,v.title]))};
 const nav=document.querySelector('.btc-shell-sidebar');if(nav){
- const navItem=(k,icon,title)=>'<button type="button" class="btc-side-link" data-module="'+k+'"><span>'+icon+'</span><span class="btc-nav-text">'+title+'</span></button>';
+ const navItem=(k,icon,title,extraClass='')=>'<button type="button" class="btc-side-link'+(extraClass?' '+extraClass:'')+'" data-module="'+k+'"><span>'+icon+'</span><span class="btc-nav-text">'+title+'</span></button>';
+ const navGroups=[
+  {id:'billing',icon:'📝',title:'Billing',items:[['bill','📝','Billing'],['mb','▤','Measurement Book (MB)'],['vendors','🧾','Bill Ledger Register'],['reports','🏛️','Master Ledger Suite']]},
+  {id:'project',icon:'🏗️',title:'Project',items:[['projects','▣','Projects'],['aboutproject','ⓘ','About Project'],['items','📦','Project Items (BOQ)'],['dlp','📋','Out of DLP']]},
+  {id:'material',icon:'🚛',title:'Material & Challan',items:[['challan_entry','📑','Challan Entry'],['stock','📋','Stock Register'],['materials','▥','Material Statement & S.Fee'],['materials_master','🧪','Materials Master'],['masteritems','▦','Master Items']]},
+  {id:'contractor',icon:'👷',title:'Contractor',items:[['contacts','👥','Contractors'],['contractorprojects','📑','Contractor Ledger']]}
+ ];
+ let savedOpenGroups={billing:true};
+ try{const raw=localStorage.getItem('btc_nav_open_groups_v1');if(raw)savedOpenGroups=JSON.parse(raw)||savedOpenGroups;}catch(e){}
+ const groupsHtml=navGroups.map(g=>{
+  const isOpen=!!savedOpenGroups[g.id];
+  return '<div class="btc-nav-group'+(isOpen?' open':'')+'" data-group="'+g.id+'">'+
+   '<button type="button" class="btc-nav-group-header" onclick="window.btcToggleNavGroup(\''+g.id+'\')">'+
+    '<span class="btc-group-icon">'+g.icon+'</span>'+
+    '<span class="btc-group-title">'+g.title+'</span>'+
+    '<span class="btc-group-count">'+g.items.length+'</span>'+
+    '<span class="btc-group-arrow">▸</span>'+
+   '</button>'+
+   '<div class="btc-nav-submenu">'+g.items.map(x=>navItem(x[0],x[1],x[2],'btc-sub-link')).join('')+'</div>'+
+  '</div>';
+ }).join('');
  nav.innerHTML='<div class="btc-brand" onclick="show(\'overview\')" style="cursor:pointer;" title="MB-Billing ERP"><span class="btc-brand-icon">₹</span><span>MB-Billing<span id="mbLiveSyncBadge" class="mb-sync-dot" data-status="saved" title="Google Sheets Connected"></span><small>Project & Billing ERP</small></span></div><div class="btc-nav-label">BILLING WORKSPACE</div>'+
- [['overview','▦','Overview'],['bill','📝','Billing'],['mb','▤','Measurement Book (MB)'],['materials','▥','Material Statement & S.Fee'],['stock','📋','Stock Register'],['challan_entry','📑','Challan Entry'],['items','📦','Project Items (BOQ)'],['masteritems','▦','Master Items'],['materials_master','🧪','Materials Master'],['projects','▣','Projects'],['aboutproject','ⓘ','About Project'],['dlp','📋','Out of DLP'],['contractorprojects','📑','Contractor Ledger'],['contacts','👥','Contractors'],['vendors','🧾','Bill Ledger Register'],['reports','🏛️','Master Ledger Suite'],['settings','⚙','Settings & Backup']].map(x=>navItem(...x)).join('');
+  navItem('overview','▦','Overview')+
+  groupsHtml+
+  '<div class="btc-nav-label" style="margin-top:10px;">SYSTEM</div>'+
+  navItem('settings','⚙','Settings & Backup');
 }
+window.btcToggleNavGroup=function(groupId){
+ const grp=document.querySelector('.btc-nav-group[data-group="'+groupId+'"]');
+ if(!grp)return;
+ grp.classList.toggle('open');
+ try{
+  const stateMap={};
+  document.querySelectorAll('.btc-nav-group[data-group]').forEach(el=>{stateMap[el.dataset.group]=el.classList.contains('open');});
+  localStorage.setItem('btc_nav_open_groups_v1',JSON.stringify(stateMap));
+ }catch(e){}
+};
 const tabs=document.querySelector('.btc-shell-tabs');if(tabs)tabs.innerHTML=['overview','vendors','expenses','advances','payments','approvals','reports'].map(k=>'<button type="button" data-module="'+k+'">'+labels[k]+'</button>').join('');
 const originalNodes=[document.querySelector('.btc-dashboard-cards'),document.querySelector('.toolbar'),document.querySelector('.entry'),document.querySelector('.btc-print-heading'),document.getElementById('pages')];
 const billActions=document.createElement('nav');
@@ -7254,7 +7302,7 @@ function show(name,back=false){
   shell.style.display='block';originalNodes.forEach((n,i)=>{if(n)n.style.display='none'});
   active=name;render(name);
  }
- document.querySelectorAll('[data-module]').forEach(x=>x.classList.toggle('active',x.dataset.module===name));const _tt=document.querySelector('.btc-top-title');if(_tt)_tt.textContent=name==='bill'?'Billing':name==='preview'?'Bill Preview':labels[name]||'Dashboard';document.body.classList.toggle('btc-bill-menu-active',true);billActions.hidden=false;window.btcUpdateTopNavbar?.(name);document.querySelector('.btc-shell-sidebar [data-module="bill"]')?.classList.toggle('active',name==='bill'||name==='preview');window.scrollTo({top:0,behavior:'instant'});
+ document.querySelectorAll('[data-module]').forEach(x=>x.classList.toggle('active',x.dataset.module===name));document.querySelectorAll('.btc-nav-group').forEach(g=>{const hasAct=!!g.querySelector('[data-module].active');g.classList.toggle('has-active',hasAct);if(hasAct)g.classList.add('open');});const _tt=document.querySelector('.btc-top-title');if(_tt)_tt.textContent=name==='bill'?'Billing':name==='preview'?'Bill Preview':labels[name]||'Dashboard';document.body.classList.toggle('btc-bill-menu-active',true);billActions.hidden=false;window.btcUpdateTopNavbar?.(name);document.querySelector('.btc-shell-sidebar [data-module="bill"]')?.classList.toggle('active',name==='bill'||name==='preview');window.scrollTo({top:0,behavior:'instant'});
 }
 window.show=show;window.btcShowPrintPreview=()=>{renderPages();show('preview');};
 function handlePopState(e){
@@ -7376,7 +7424,10 @@ function addCatalogueItems(items){
 function seedItemCatalogue(){
  // If cloud backend is active, remote records are authoritative - DO NOT seed hardcoded defaults!
  if(window.mbBackend && typeof window.mbBackend.hasCloudToken === 'function' && window.mbBackend.hasCloudToken()) return;
- if(db.itemsSeedVersion==='construction-v1')return;
+ if(!Array.isArray(db.items)) db.items = [];
+ if(db.itemsSeedVersion==='construction-v1' && db.items.length > 0) return;
+ // Reset seed flag if items are empty (e.g. incognito mode / cleared storage)
+ if(db.items.length === 0) delete db.itemsSeedVersion;
  const known=new Set((db.items||[]).map(itemIdentity));
  for(const item of Object.values(BOQ_ROAD_MASTERS).flat().concat(state.master||[])){
    if(!String(item.name||'').trim()||isMaintenanceMaster(item))continue;
@@ -7441,7 +7492,8 @@ function itemShortName(item){
 }
 window.btcItemShortName=itemShortName;renderBill();
 function upgradeItemCatalogue(){
- seedItemCatalogue();let changed=false;
+ try { seedItemCatalogue(); } catch(e) { console.warn('seedItemCatalogue error:', e); if(!Array.isArray(db.items)) db.items = []; }
+ let changed=false;
  for(const item of db.items){if(!item.shortName){item.shortName=itemShortName(item);changed=true}if(typeof item.locked!=='boolean'){item.locked=false;changed=true}}
  if(db.itemsIdentityVersion!==3){
   const seen=new Map(),kept=[];db.itemDuplicateArchive ||= [];
@@ -7450,6 +7502,8 @@ function upgradeItemCatalogue(){
  }
  if(changed)saveDB();
 }
+// Eagerly seed master items on startup (fixes incognito / empty-storage first load)
+try { upgradeItemCatalogue(); } catch(e) { console.warn('Eager upgradeItemCatalogue error:', e); }
 function changeItemLocks(ids,locked){const chosen=new Set(ids);db.items.forEach(item=>{if(chosen.has(item.id))item.locked=locked});return saveDB()}
 function removeCatalogueItem(id){const item=db.items.find(x=>x.id===id);if(!item||item.locked)return false;db.itemTrash ||= [];db.itemTrash.push({...item,removedAt:new Date().toISOString()});db.items=db.items.filter(x=>x.id!==id);return saveDB()}
 function restoreRemovedItem(){const item=db.itemTrash?.at(-1);if(!item)return 'No removed item to restore.';if(db.items.some(x=>itemIdentity(x)===itemIdentity(item)))return 'This item already exists in the master.';const restored={...item};delete restored.removedAt;db.items.push(restored);db.itemTrash.pop();return saveDB()?'Item restored.':'Unable to save item.'}
