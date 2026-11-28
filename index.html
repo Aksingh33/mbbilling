@@ -13139,7 +13139,7 @@ div.scroll:has(table.btc-excel-table) {
           const coeffVal = (item.executedQty > 0.0001) ? (qtyVal / item.executedQty) : 0;
           const coeffDisplay = coeffVal > 0 ? coeffVal.toFixed(3) : '—';
           html += '<td style="padding:8px 10px;border:1px solid #e2e8f0;color:#1e293b;font-weight:600;">' + h(m.mat) + '</td>' +
-            '<td style="text-align:right;color:#475569;font-weight:700;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;white-space:nowrap;">' + coeffDisplay + '</td>' +
+            '<td style="text-align:right;color:#0f172a;font-size:10.5px;font-weight:600;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;white-space:nowrap;">' + coeffDisplay + '</td>' +
             '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#92400e' : '#1e40af') + ';padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;white-space:nowrap;">' + qtyVal.toFixed(3) + ' <span style="font-size:10px;color:#64748b;">' + unit + '</span></td>' +
             '<td style="text-align:right;color:#475569;font-weight:700;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + rateDisplay + '</td>' +
             '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#94a3b8' : '#15803d') + ';padding:8px 10px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + amtDisplay + '</td>' +
