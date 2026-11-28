@@ -5000,14 +5000,31 @@ if(!state.details.agreement && (typeof getExcelAgreementNo === 'function')){
 }
 state.roadProject=r.project;window.state=state;mergeBOQItems();if(!state.billType && state.master&&state.master.some(m=>!isMaintenanceMaster(m)))state.billType='construction';stashRoad();try{localStorage.setItem('btc25_bill_v2',JSON.stringify(state))}catch(e){}const roadSearchEl=document.getElementById("roadSearch");if(roadSearchEl)roadSearchEl.value=roadDisplay(r);const ordInp=document.querySelector('input[data-key="orderdate"]');if(ordInp)ordInp.value=state.details.orderdate||"";const compInp=document.querySelector('input[data-key="completion"]');if(compInp)compInp.value=state.details.completion||"";const agtInp=document.querySelector('input[data-key="agreement"]');if(agtInp)agtInp.value=state.details.agreement||"";refresh()}
 function projectIntentMatch(query, targetStr) {
-  if (!query) return true;
+  if (!query || !String(query).trim()) return true;
   const q = String(query).trim().toLowerCase();
   const t = String(targetStr || "").toLowerCase();
+
+  // 1. Exact substring match
   if (t.includes(q)) return true;
+
+  // 2. Compact alphanumeric match (e.g. "nh 76" -> "nh76", "nh-76" -> "nh76", "nh - 76" -> "nh76")
   const qNorm = q.replace(/[^a-z0-9]/g, "");
   const tNorm = t.replace(/[^a-z0-9]/g, "");
   if (qNorm && tNorm.includes(qNorm)) return true;
-  const words = q.split(/\s+/).filter(Boolean);
+
+  // 3. Flexible boundary regex (matches "NH 76", "nh-76", "nh - 76" from "nh76")
+  try {
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const flex = escaped
+      .replace(/([a-z])([0-9])/gi, '$1[\\s\\-_.]*$2')
+      .replace(/([0-9])([a-z])/gi, '$1[\\s\\-_.]*$2')
+      .replace(/[\\s\\-_.]+/g, '[\\s\\-_.]+');
+    const rx = new RegExp(flex, 'i');
+    if (rx.test(t)) return true;
+  } catch(e){}
+
+  // 4. Multi-token match: every token must match target or target's alphanumeric version
+  const words = q.split(/[\s\-_.]+/).filter(Boolean);
   if (words.length > 0) {
     const allMatch = words.every(w => {
       if (t.includes(w)) return true;
@@ -5018,6 +5035,7 @@ function projectIntentMatch(query, targetStr) {
   }
   return false;
 }
+window.btcSmartSearchMatch = projectIntentMatch;
 window.projectIntentMatch = projectIntentMatch;
 const fmt = v => (typeof money === "function" ? money(v) : Number(v||0).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2}));
 window.fmt = fmt;
@@ -5081,7 +5099,7 @@ function suggestRoads(q){
    const c=String(r.project||'').trim();
    const m=mg[c];
    if(m&&m.latestId&&String(m.latestId).trim()!==c) return false;
-   return !query||(r.name+' '+r.project+' '+(r.contractor||'')+' '+(roadBlock(r)||'')).toLowerCase().includes(query);
+   const comb = r.name+' '+r.project+' '+(r.contractor||'')+' '+(roadBlock(r)||''); return !query || projectIntentMatch(query, comb);
  }).slice(0,60);
  list.innerHTML=matches.map(r=>`<option value="${esc(roadDisplay(r))}"></option>`).join('');
 }
@@ -5103,7 +5121,7 @@ function chooseSuggestedRoad(value){
  if(index<0){
    index=ROAD_DATA.findIndex(r=>{
      const comb=r.name+' '+r.project+' '+(r.contractor||'')+' '+(roadBlock(r)||'');
-     return projectIntentMatch(raw, comb);
+     return projectIntentMatch(raw, comb) || projectIntentMatch(v, comb);
    });
  }
  if(index>=0){
@@ -6367,19 +6385,38 @@ window.btcSyncTopProjectBar = function(){
 window.btcFilterTopProjects = function(q){
   const list = document.getElementById('btcTopProjectList');
   if(!list) return;
-  const query = String(q||'').trim().toLowerCase();
+  const query = String(q||'').trim();
   if(!query){
     list.hidden = true;
     list.innerHTML = '';
     return;
   }
   const mg = (typeof MULTI_GEN_ROADS !== 'undefined') ? MULTI_GEN_ROADS : {};
-  const projs = (typeof records === 'function') ? records('projects') : ((typeof db !== 'undefined' && db.projects) ? db.projects : []);
+  const allRoads = (typeof ROAD_DATA !== 'undefined' ? ROAD_DATA : window.ROAD_DATA) || [];
+  const dbProjects = (typeof records === 'function') ? records('projects') : ((typeof db !== 'undefined' && db.projects) ? db.projects : []);
+
+  // Combine ROAD_DATA (all 495 roads) and db.projects
+  const map = new Map();
+  allRoads.forEach(r => {
+    const c = String(r.project || '').trim();
+    if(c && !map.has(c)){
+      map.set(c, { code: c, name: r.name, block: r.block || '', contractor: r.contractor || '', scheme: r.scheme || '' });
+    }
+  });
+  dbProjects.forEach(p => {
+    const c = String(p.code || '').trim();
+    if(c){
+      map.set(c, { code: c, name: p.name, block: p.block || '', contractor: p.contractor || '', scheme: p.scheme || '' });
+    }
+  });
+
+  const projs = Array.from(map.values());
   const matches = projs.filter(p => {
     const c = String(p.code || '').trim();
     const m = mg[c];
     if(m && m.latestId && String(m.latestId).trim() !== c) return false;
-    return (p.name + ' ' + p.code + ' ' + (p.block||'') + ' ' + (p.contractor||'')).toLowerCase().includes(query);
+    const comb = p.name + ' ' + p.code + ' ' + (p.block||'') + ' ' + (p.contractor||'') + ' ' + (p.scheme||'');
+    return projectIntentMatch(query, comb);
   }).slice(0, 30);
 
   if(matches.length === 0){
@@ -7237,7 +7274,7 @@ function render(k){if(k==='stock'){if(typeof window.renderStockRegister==='funct
   ['budget','Agr Value (₹)','number'],
   ['status','Status','status']
 ]:d.fields.filter(f=>f[2]!=='textarea').slice(0,6);shell.innerHTML='<div class="btc-module-header"><div><h2>'+d.title+'</h2><p>'+arr.length+' saved records · Offline browser storage</p></div><button class="btc-module-btn" id="btcNewRecord">+ Add '+d.title.replace(/s$/,'')+'</button></div><div class="btc-module-panel"><div class="btc-module-toolbar"><input id="btcRecordSearch" placeholder="Search '+d.title+'..." aria-label="Search records"><select id="btcRecordStatus"><option value="">All statuses</option>'+(k==='projects'?['Under Maintenance','Out of Maintenance','Ongoing','Administrative Approval','Dropped','Rescind and work closed','Agreement','Retender']:['Pending','Approved','Paid','Received','Active','In Progress','Completed','Rejected','On Hold']).map(x=>'<option>'+x+'</option>').join('')+'</select>'+(k==='projects'?'<select id="btcRecordScheme"><option value="">All Schemes</option>'+['RRSMP[Gen]','New MR','MMGSY[SC]','MMGSY-NDB(BRICS)-I','MMGSY Awsesh[Gen]','MMGSY[Gen]','MMGSY Awsesh[SC]','State Plan[NABARD]','MMGSUY[SC]','MMGSUY[Gen]','MMGSY OLD','PMGSY'].map(x=>'<option>'+x+'</option>').join('')+'</select>':'')+'<button class="btc-module-btn secondary" id="btcCsvExport">Export CSV</button></div><div style="overflow:auto" id="btcRecordTable"></div></div>';document.getElementById('btcNewRecord').onclick=()=>openForm(k);document.getElementById('btcRecordSearch').oninput=drawTable;document.getElementById('btcRecordStatus').onchange=drawTable;if(document.getElementById('btcRecordScheme'))document.getElementById('btcRecordScheme').onchange=drawTable;document.getElementById('btcCsvExport').onclick=()=>exportCSV(k);drawTable();
- function drawTable(){const q=document.getElementById('btcRecordSearch').value.toLowerCase(),st=document.getElementById('btcRecordStatus').value,sch=document.getElementById('btcRecordScheme')?.value;let filtered=arr.filter(x=>(!st||x.status===st)&&(!sch||(x.scheme||'')===sch)&&JSON.stringify(x).toLowerCase().includes(q));
+ function drawTable(){const q=document.getElementById('btcRecordSearch').value.toLowerCase(),st=document.getElementById('btcRecordStatus').value,sch=document.getElementById('btcRecordScheme')?.value;let filtered=arr.filter(x=>(!st||x.status===st)&&(!sch||(x.scheme||'')===sch)&&projectIntentMatch(q, JSON.stringify(x)));
  if(k==='projects'){
   const groups = new Map();
   for(const p of filtered){
@@ -8354,35 +8391,50 @@ window.renderMasterItems = renderMasterItems;
 window.btcGetSearchSuggestions=function(input,q){
  let values=[];
  const mg=(typeof MULTI_GEN_ROADS!=='undefined')?MULTI_GEN_ROADS:{};
- const projectValues=()=>records('projects').filter(p=>{
-   const c=String(p.code||'').trim();
-   const m=mg[c];
-   if(m&&m.latestId&&String(m.latestId).trim()!==c) return false;
-   return true;
- }).map(p=>({
-   value:input.id==='roadSearch'?roadDisplay({name:p.name,project:p.code}):String(p.code),
-   label:p.name+' ('+p.code+') · '+(p.contractor||''),
-   match:[p.name,p.code,p.contractor].join(' ')
- }));
+ const allRoads = (typeof ROAD_DATA !== 'undefined' ? ROAD_DATA : window.ROAD_DATA) || [];
+ const dbProjects = (typeof records === 'function') ? records('projects') : ((typeof db !== 'undefined' && db.projects) ? db.projects : []);
+
+ const projectValues=()=>{
+   const map = new Map();
+   allRoads.forEach(r => {
+     const c = String(r.project || '').trim();
+     if(c && !map.has(c)){
+       map.set(c, { code: c, name: r.name, block: r.block || '', contractor: r.contractor || '', scheme: r.scheme || '' });
+     }
+   });
+   dbProjects.forEach(p => {
+     const c = String(p.code || '').trim();
+     if(c){
+       map.set(c, { code: c, name: p.name, block: p.block || '', contractor: p.contractor || '', scheme: p.scheme || '' });
+     }
+   });
+
+   return Array.from(map.values()).filter(p => {
+     const c = String(p.code || '').trim();
+     const m = mg[c];
+     if(m && m.latestId && String(m.latestId).trim() !== c) return false;
+     return true;
+   }).map(p => ({
+     value: input.id==='roadSearch' ? (typeof roadDisplay==='function' ? roadDisplay({name:p.name,project:p.code}) : (p.name + ' (' + p.code + ')')) : String(p.code),
+     label: p.name + ' (' + p.code + ') · ' + (p.contractor||'') + (p.block ? (' [' + p.block + ']') : ''),
+     match: [p.name, p.code, p.contractor, p.block, p.scheme].join(' ')
+   }));
+ };
 
  if(['roadSearch','btcTopProjectSearch','btcAboutSearch','btcItemProjectSearch'].includes(input.id))values=projectValues();
- else if(input.id==='btcContractorSearch')values=[...new Set(records('projects').map(p=>p.contractor).filter(Boolean))].map(name=>({value:name,label:name}));
+ else if(input.id==='btcContractorSearch')values=[...new Set(allRoads.map(r=>r.contractor).concat(records('projects').map(p=>p.contractor)).filter(Boolean))].map(name=>({value:name,label:name}));
  else if(input.id==='btcItemSearch')values=db.items.map(x=>({value:x.name,label:x.shortName+' — '+x.name+' · '+x.unit,match:[x.shortName,x.name,x.unit].join(' ')}));
  else values=records(active).map(x=>({value:x.name||x.code||'',label:[x.shortName,x.name,x.code,x.contractor].filter(Boolean).join(' · '),match:Object.values(x).join(' ')}));
+ 
  const seen=new Set();
- const qLower=String(q||'').toLowerCase().trim();
- const qClean=qLower.replace(/[^a-z0-9]/g,'');
- const qWords=qLower.split(/\s+/).filter(Boolean);
+ const qRaw = String(q||'').trim();
  return values.filter(x=>{
-  const text=String(x.match||x.label||'').toLowerCase();
-  const textClean=text.replace(/[^a-z0-9]/g,'');
-  let matched=false;
-  if(text.includes(qLower)) matched=true;
-  else if(qClean && textClean.includes(qClean)) matched=true;
-  else if(qWords.length>1 && qWords.every(w=>text.includes(w))) matched=true;
+  const text=String(x.match||x.label||'');
+  const matched = projectIntentMatch(qRaw, text);
   return matched&&!seen.has(x.value)&&seen.add(x.value);
- }).slice(0,8);
+ }).slice(0,10);
 };
+
 function options(type){if(type==='itemcategory')return ['Construction','Quarterly Maintenance','Yearly Maintenance'];if(type==='project')return records('projects').map(x=>x.name);if(type==='vendor')return [...new Set(records('projects').map(x=>x.contractor).concat(records('contacts').map(x=>x.name)).filter(Boolean))].sort();if(type==='site')return records('projects').map(x=>x.name);return ({status:['Pending','Active','In Progress','Completed','On Hold'],priority:['Low','Medium','High','Urgent'],paymentstatus:['Pending','Approved','Paid','Received','Cancelled'],approvalstatus:['Pending','Approved','Rejected','On Hold']})[type]||[]}
 function openForm(k,id){
  const moduleKey=k;
@@ -9144,7 +9196,7 @@ function renderDLPView(){
       if(sch && (r.scheme || '') !== sch) return false;
       if(q){
         const text = [r.name, r.project, r.contractor, roadBlock(r), r.scheme].join(' ').toLowerCase();
-        if(!text.includes(q)) return false;
+        if(!projectIntentMatch(q, text)) return false;
       }
       return true;
     });
@@ -10018,11 +10070,7 @@ window.renderDLPView = renderDLPView;
 
     if(q){
       filteredBills = filteredBills.filter(function(b){
-        return (b.billNo && b.billNo.toLowerCase().includes(q)) ||
-               (b.projectName && b.projectName.toLowerCase().includes(q)) ||
-               (b.projectCode && b.projectCode.toLowerCase().includes(q)) ||
-               (b.contractor && b.contractor.toLowerCase().includes(q)) ||
-               (b.agreementNo && b.agreementNo.toLowerCase().includes(q));
+        const comb = (b.billNo || '') + ' ' + (b.projectName || '') + ' ' + (b.projectCode || '') + ' ' + (b.contractor || '') + ' ' + (b.agreementNo || ''); return projectIntentMatch(q, comb);
       });
     }
 
@@ -10127,7 +10175,7 @@ window.renderDLPView = renderDLPView;
         searchInp.oninput = function(){
           const q = this.value.trim().toLowerCase();
           const filtered = allContractors.filter(function(c){
-            return c.name.toLowerCase().includes(q) || c.panNo.toLowerCase().includes(q) || c.regNo.toLowerCase().includes(q);
+            const comb = c.name + ' ' + (c.panNo || '') + ' ' + (c.regNo || ''); return projectIntentMatch(q, comb);
           });
           selectEl.innerHTML = (filtered.length ? filtered : allContractors).map(function(c){
             return '<option value="' + h(c.name) + '">' + h(c.name) + ' (' + c.projects.length + ' Roads | PAN: ' + h(c.panNo) + ')</option>';
@@ -10153,7 +10201,7 @@ window.renderDLPView = renderDLPView;
         searchInp.oninput = function(){
           const q = this.value.trim().toLowerCase();
           const filtered = allProjects.filter(function(p){
-            return p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || p.contractor.toLowerCase().includes(q) || p.block.toLowerCase().includes(q);
+            const comb = p.name + ' ' + p.code + ' ' + (p.contractor || '') + ' ' + (p.block || ''); return projectIntentMatch(q, comb);
           });
           selectEl.innerHTML = (filtered.length ? filtered : allProjects).map(function(p){
             return '<option value="' + h(p.code) + '">' + h(p.name) + ' (' + h(p.code) + ' | Block: ' + h(p.block) + ')</option>';
