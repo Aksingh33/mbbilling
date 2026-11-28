@@ -7490,11 +7490,9 @@ function addCatalogueItems(items){
  return added;
 }
 function seedItemCatalogue(){
- // If cloud backend is active, remote records are authoritative - DO NOT seed hardcoded defaults!
- if(window.mbBackend && typeof window.mbBackend.hasCloudToken === 'function' && window.mbBackend.hasCloudToken()) return;
  if(!Array.isArray(db.items)) db.items = [];
- if(db.itemsSeedVersion==='construction-v1' && db.items.length > 0) return;
- // Reset seed flag if items are empty (e.g. incognito mode / cleared storage)
+ if(db.items.length > 0 && (db.itemsSeedVersion==='construction-v1' || (window.mbBackend && typeof window.mbBackend.hasCloudToken === 'function' && window.mbBackend.hasCloudToken()))) return;
+ // Reset seed flag if items are empty (e.g. incognito mode / cleared storage / empty cloud items)
  if(db.items.length === 0) delete db.itemsSeedVersion;
  const known=new Set((db.items||[]).map(itemIdentity));
  for(const item of Object.values(BOQ_ROAD_MASTERS).flat().concat(state.master||[])){
