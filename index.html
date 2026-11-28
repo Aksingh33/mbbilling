@@ -7381,7 +7381,19 @@ try {
 document.querySelectorAll('[data-module]').forEach(x=>x.addEventListener('click',()=>show(x.dataset.module)));
 function records(k){return k==='masteritems'?(db.items||[]):(db[k]||[])}
 function sum(k,status){return records(k).filter(r=>!status||r.status===status).reduce((a,r)=>a+(Number(r.amount)||0),0)}
-function overview(){const exp=sum('expenses'),bills=sum('vendors'),pending=sum('approvals','Pending'),due=sum('payments','Pending');const cards=[['Total Expenses',fmt(exp),records('expenses').length+' entries'],['Contractor Bills',fmt(bills),records('vendors').length+' bills'],['Pending Approvals',fmt(pending),records('approvals').filter(r=>r.status==='Pending').length+' requests'],['Pending Payments',fmt(due),records('payments').filter(r=>r.status==='Pending').length+' payments']];
+function overview(){
+ const masterBills=(typeof window.btcGetAllMasterBills==='function')?window.btcGetAllMasterBills():[];
+ const finalBills=masterBills.filter(b=>b.status!=='Draft'||b.grossAmount>0);
+ const totalGross=finalBills.reduce((a,b)=>a+Number(b.grossAmount||0),0);
+ const totalDed=finalBills.reduce((a,b)=>a+Number(b.deductAmount||0),0);
+ const totalNet=finalBills.reduce((a,b)=>a+Number(b.netAmount||0),0);
+ const totalProj=(typeof ROAD_DATA!=='undefined'?ROAD_DATA.length:records('projects').length);
+ const cards=[
+  ['Finalized / Printed Bills',fmt(totalGross),finalBills.length+' bills'],
+  ['Net Payable (Final)',fmt(totalNet),finalBills.length+' bills'],
+  ['Total Deductions',fmt(totalDed),'LC / S.Fee / GST'],
+  ['Total Projects',String(totalProj),'Active & DLP Roads']
+ ];
  let cat={};records('expenses').forEach(r=>cat[r.category||'Other']=(cat[r.category||'Other']||0)+(Number(r.amount)||0));const categories=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,6);const max=Math.max(1,...categories.map(x=>x[1]));
  return '<div class="btc-module-header"><div><h2>Expenses & Billing</h2></div><button class="btc-module-btn" data-module="bill">📝 Billing</button></div><div class="btc-module-grid">'+cards.map(([a,b,c])=>'<div class="btc-module-card"><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>').join('')+'</div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Expenses by Category</h3>'+(categories.length?'<div class="btc-bars">'+categories.map(([k,v])=>'<div class="btc-bar-item"><b>'+fmt(v)+'</b><div class="btc-bar" style="height:'+Math.max(3,Math.round(v/max*115))+'px"></div><span>'+h(k)+'</span></div>').join('')+'</div>':'<div class="btc-module-empty">Add expenses to display a chart</div>')+'</div><div class="btc-module-panel"><h3>Cash Flow</h3><p>Recorded inflow (received payments): <b>'+fmt(sum('payments','Received'))+'</b></p><p>Recorded expenses: <b>'+fmt(exp)+'</b></p><hr><p>Net: <b>'+fmt(sum('payments','Received')-exp)+'</b></p><p style="font-size:11px;color:#64748b">Based only on manually entered records, not bank transactions.</p></div></div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Recent Contractor Bills</h3>'+smallTable('vendors')+'</div><div class="btc-module-panel"><h3>Pending Payments</h3>'+smallTable('payments',true)+'</div></div>';
 }
