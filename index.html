@@ -2877,7 +2877,7 @@ body #detailsEntry label:has(input[data-key="billserial"]) {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
   max-height: 380px !important;
   overflow-y: auto !important;
-  z-index: 9999 !important;
+  z-index: 999999 !important;
   margin-top: 4px !important;
   text-align: left !important;
 }
@@ -6406,17 +6406,34 @@ window.btcFilterTopProjects = function(q){
   dbProjects.forEach(p => {
     const c = String(p.code || '').trim();
     if(c){
-      map.set(c, { code: c, name: p.name, block: p.block || '', contractor: p.contractor || '', scheme: p.scheme || '' });
+      const existing = map.get(c);
+      map.set(c, {
+        code: c,
+        name: p.name || (existing ? existing.name : ''),
+        block: p.block || (existing ? existing.block : ''),
+        contractor: p.contractor || (existing ? existing.contractor : ''),
+        scheme: p.scheme || (existing ? existing.scheme : '')
+      });
     }
   });
+
+  const matcher = (typeof window !== 'undefined' && window.projectIntentMatch) || (typeof projectIntentMatch === 'function' ? projectIntentMatch : null) || function(query, targetStr) {
+    if (!query || !String(query).trim()) return true;
+    const q = String(query).trim().toLowerCase();
+    const t = String(targetStr || "").toLowerCase();
+    if (t.includes(q)) return true;
+    const qNorm = q.replace(/[^a-z0-9]/g, "");
+    const tNorm = t.replace(/[^a-z0-9]/g, "");
+    return qNorm && tNorm.includes(qNorm);
+  };
 
   const projs = Array.from(map.values());
   const matches = projs.filter(p => {
     const c = String(p.code || '').trim();
     const m = mg[c];
     if(m && m.latestId && String(m.latestId).trim() !== c) return false;
-    const comb = p.name + ' ' + p.code + ' ' + (p.block||'') + ' ' + (p.contractor||'') + ' ' + (p.scheme||'');
-    return projectIntentMatch(query, comb);
+    const comb = (p.name||'') + ' ' + (p.code||'') + ' ' + (p.block||'') + ' ' + (p.contractor||'') + ' ' + (p.scheme||'');
+    return matcher(query, comb);
   }).slice(0, 30);
 
   if(matches.length === 0){
@@ -10903,14 +10920,17 @@ show(initParentHash || initHash || 'bill');
   line-height: 1.2 !important;
 }</style><script id="btc-search-suggestions">// One suggestion list for every search box, including dynamically rendered modules.
 (function(){
- const box=document.createElement('div');box.id='btcSearchSuggestions';box.setAttribute('role','listbox');box.hidden=true;document.body.append(box);let input=null,results=[],index=-1;
+ const box=document.createElement('div');box.id='btcSearchSuggestions';box.setAttribute('role','listbox');box.hidden=true;
+ box.style.position='fixed';box.style.zIndex='999999';box.style.background='#ffffff';box.style.border='1.5px solid #003366';box.style.borderRadius='8px';box.style.boxShadow='0 10px 25px rgba(0,0,0,0.2)';box.style.overflowY='auto';
+ document.body.append(box);let input=null,results=[],index=-1;
  function hide(){box.hidden=true;index=-1;if(input){input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant')}}
  function position(){if(!input?.isConnected){hide();return}const r=input.getBoundingClientRect();box.style.left=Math.max(6,Math.min(r.left,window.innerWidth-320))+'px';box.style.width=Math.min(Math.max(r.width,300),window.innerWidth-12)+'px';box.style.top=(r.bottom+3)+'px';box.style.maxHeight=Math.max(100,Math.min(300,window.innerHeight-r.bottom-12))+'px'}
  function draw(target){
+  if(target.id === 'btcTopProjectSearch') return;
   if(!target.matches('input[type="search"],#roadSearch,#btcRecordSearch,input[placeholder*="Search"]'))return;
   input=target;const q=input.value.trim().toLowerCase();if(!q){hide();return}
   results=window.btcGetSearchSuggestions?.(input,q)||[];index=-1;
-  box.innerHTML=results.map((x,i)=>'<button type="button" role="option" id="btcSuggestion-'+i+'" data-index="'+i+'">'+esc(x.label)+'</button>').join('');
+  box.innerHTML=results.map((x,i)=>'<button type="button" role="option" id="btcSuggestion-'+i+'" data-index="'+i+'" style="display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid #f1f5f9;background:#fff;color:#0f172a;font-size:12px;cursor:pointer;">'+esc(x.label)+'</button>').join('');
   if(!results.length){hide();return}input.removeAttribute('list');input.setAttribute('aria-controls',box.id);input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','true');box.hidden=false;position();
  }
  function choose(i){const chosen=results[i],target=input;if(!chosen||!target?.isConnected)return;target.value=chosen.value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));hide();target.focus()}
