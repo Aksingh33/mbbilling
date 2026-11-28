@@ -1115,24 +1115,20 @@ var mbPersist;
   const settings = document.getElementById('btcModules');
   if(settings) new MutationObserver(paint).observe(settings, { childList: true });
 
-  // Real-time automatic background sync (every 6 seconds while tab is active)
+  // Only sync when local data has actually changed (no background auto-refresh)
   setInterval(() => {
     if(!token || busy || document.visibilityState === 'hidden') return;
     if(dirty()) flush();
-    else connect(true);
   }, 45000);
 
-  // Instant automatic sync whenever user switches to or clicks on this tab/window
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !busy && token) {
-      if(dirty()) flush();
-      else connect(true);
+    if (document.visibilityState === 'visible' && !busy && token && dirty()) {
+      flush();
     }
   });
   window.addEventListener('focus', () => {
-    if (!busy && token) {
-      if(dirty()) flush();
-      else connect(true);
+    if (!busy && token && dirty()) {
+      flush();
     }
   });
 
