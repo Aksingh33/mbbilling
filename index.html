@@ -13643,7 +13643,14 @@ function renderStockRegister(){
       alert('Master Item catalogue is not loaded.');
       return;
     }
-    const item = dbObj.items.find(function(x){ return x.id === itemId; });
+    let item = dbObj.items.find(function(x){ return String(x.id) === String(itemId); });
+    if(!item && typeof window.state !== 'undefined' && Array.isArray(window.state.master)){
+      item = window.state.master.find(function(x){ return String(x.id) === String(itemId); });
+    }
+    if(!item){
+      const normId = String(itemId || '').trim().toLowerCase();
+      item = dbObj.items.find(function(x){ return String(x.shortName || '').trim().toLowerCase() === normId || String(x.name || '').trim().toLowerCase() === normId; });
+    }
     if(!item){
       alert('Item not found in master catalogue.');
       return;
