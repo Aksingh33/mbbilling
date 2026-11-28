@@ -12999,9 +12999,15 @@ div.scroll:has(table.btc-excel-table) {
       '<div style="font-size:12px;color:#64748b;">Rate Basis: <b>SOR ' + h(currentYear) + '</b></div>' +
     '</div>';
 
-    // S.FEE (10%) MATERIAL APPLICABILITY CONFIGURATION CARD (no-print)
-    html += '<div class="no-print" style="background:#ffffff;border:1.5px solid #003366;border-radius:10px;padding:16px 20px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,51,102,0.06);">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">' +
+    // S.FEE (10%) MATERIAL APPLICABILITY DROPDOWN (no-print)
+    const sFeeSelectedCount = Object.values(sFeeCfg || {}).filter(Boolean).length;
+    html += '<details class="no-print" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,51,102,0.04);">' +
+      '<summary style="cursor:pointer;font-size:12.5px;font-weight:750;color:#003366;display:flex;align-items:center;justify-content:space-between;list-style:none;user-select:none;">' +
+        '<span>⚙️ S.Fee (10%) Material Options <span style="font-size:11px;background:#e8f0fe;color:#003366;padding:2px 8px;border-radius:10px;margin-left:6px;">' + sFeeSelectedCount + '/8 Selected</span></span>' +
+        '<span style="font-size:11px;color:#64748b;font-weight:600;">Click to configure ▾</span>' +
+      '</summary>' +
+      '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">' +
         '<div>' +
           '<h3 style="margin:0;font-size:15px;font-weight:800;color:#003366;display:flex;align-items:center;gap:6px;">' +
             '<span>⚙️ S.Fee (10%) Material Applicability Options (सामग्री चयन विकल्प):</span>' +
@@ -13052,7 +13058,7 @@ div.scroll:has(table.btc-excel-table) {
           '<span>🪨 Other Minerals (Filler, Screening)</span>' +
         '</label>' +
       '</div>' +
-    '</div>';
+    '</div></details>';
 
     // Clean Printable Statement Container (Official PWD Design)
     html += '<div class="btc-printable-statement" style="background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;padding:24px 28px;box-shadow:0 1px 4px rgba(0,0,0,0.06);max-width:1150px;margin:0 auto;box-sizing:border-box;">' +
@@ -13129,8 +13135,10 @@ div.scroll:has(table.btc-excel-table) {
               '<td rowspan="' + numMats + '" style="text-align:right;font-weight:700;color:#0f172a;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;vertical-align:middle;">' + item.executedQty.toFixed(3) + ' <span style="color:#64748b;font-size:10.5px;">' + h(item.unit) + '</span></td>';
           }
 
+          const coeffVal = (item.executedQty > 0.0001) ? (qtyVal / item.executedQty) : 0;
+          const coeffStr = coeffVal > 0 ? (Number(coeffVal.toFixed(3)) + ' × ' + Number(item.executedQty.toFixed(3)) + ' = ' + Number(qtyVal.toFixed(3)) + ' ' + unit) : '';
           html += '<td style="padding:8px 10px;border:1px solid #e2e8f0;color:#1e293b;font-weight:600;">' + h(m.mat) + '</td>' +
-            '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#92400e' : '#1e40af') + ';padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + qtyVal.toFixed(3) + ' <span style="font-size:10px;color:#64748b;">' + unit + '</span></td>' +
+            '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#92400e' : '#1e40af') + ';padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;white-space:nowrap;">' + qtyVal.toFixed(3) + ' <span style="font-size:10px;color:#64748b;">' + unit + '</span>' + (coeffStr ? '<div style="font-size:10px;color:#64748b;font-weight:500;margin-top:2px;">' + coeffStr + '</div>' : '') + '</td>' +
             '<td style="text-align:right;color:#475569;font-weight:700;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + rateDisplay + '</td>' +
             '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#94a3b8' : '#15803d') + ';padding:8px 10px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + amtDisplay + '</td>' +
           '</tr>';
