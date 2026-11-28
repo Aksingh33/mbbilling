@@ -12926,22 +12926,22 @@ div.scroll:has(table.btc-excel-table) {
     contractorChallans.forEach(function(ch){
       const q = Number(ch.quantity) || 0;
       const type = String(ch.materialType || '').toLowerCase();
-      const unit = String(ch.unit || '').toUpperCase();
-      if(type.includes('stone') || type.includes('chips')){
-        supChipsCFT += q;
-      } else if(type.includes('bitumen') || type.includes('emulsion')){
-        // Support both MT and KG
+      const unit = String(ch.unit || '').trim().toUpperCase();
+      const qCft = (unit === 'CUM' || type.includes('(cum)')) ? (q * 35.3147) : q;
+      if(type.includes('bitumen') || type.includes('emulsion')){
         if(unit === 'MT' || type.includes('(mt)')){
           supBitumenKG += (q * 1000);
         } else {
           supBitumenKG += q;
         }
       } else if(type.includes('local sand') || type.includes('2.36')){
-        supLocalSandCFT += q;
+        supLocalSandCFT += qCft;
       } else if(type.includes('red') || type.includes('coarse') || type.includes('c.sand')){
-        supRedSandCFT += q;
+        supRedSandCFT += qCft;
       } else if(type.includes('brick')){
         supBricksNos += q;
+      } else if(type.includes('stone') || type.includes('chips') || type.includes('agg') || type.includes('mm') || type.includes('grit') || type.includes('gsb') || type.includes('wmm') || type.includes('wbm') || type.includes('screening') || type.includes('filler')){
+        supChipsCFT += qCft;
       }
     });
 
