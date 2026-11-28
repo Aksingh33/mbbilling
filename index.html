@@ -10166,39 +10166,39 @@ window.renderDLPView = renderDLPView;
 
       // Table of All Bills
       '<div id="btcLedgerBillsTableContainer" style="overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px;">' +
-        '<table class="btc-module-table" style="width:100%;border-collapse:collapse;font-size:12px;">' +
+        '<table class="btc-module-table" style="width:100%;border-collapse:collapse;font-size:12.5px;">' +
           '<thead style="background:#003366;color:#ffffff;text-align:left;">' +
             '<tr>' +
-              '<th style="padding:7px 10px;">#</th>' +
-              '<th style="padding:7px 10px;">Date</th>' +
-              '<th style="padding:7px 10px;">Bill No / Serial</th>' +
-              '<th style="padding:7px 10px;">Road Name & ID</th>' +
-              '<th style="padding:7px 10px;">Contractor</th>' +
-              '<th style="padding:7px 10px;">Agreement No</th>' +
-              '<th style="padding:7px 10px;">Type / Period</th>' +
-              '<th style="padding:7px 10px;text-align:right;">Gross Amount</th>' +
-              '<th style="padding:7px 10px;text-align:right;">Deductions</th>' +
-              '<th style="padding:7px 10px;text-align:right;">Net Payable</th>' +
-              '<th style="padding:7px 10px;text-align:center;">Action</th>' +
+              '<th style="padding:9px 8px;width:36px;text-align:center;">#</th>' +
+              '<th style="padding:9px 10px;white-space:nowrap;">Date</th>' +
+              '<th style="padding:9px 10px;white-space:nowrap;">Bill No</th>' +
+              '<th style="padding:9px 12px;min-width:260px;">Road Name & ID</th>' +
+              '<th style="padding:9px 10px;min-width:140px;">Contractor</th>' +
+              '<th style="padding:9px 10px;white-space:nowrap;">Agreement</th>' +
+              '<th style="padding:9px 10px;white-space:nowrap;">Type</th>' +
+              '<th style="padding:9px 10px;text-align:right;white-space:nowrap;">Gross Amount</th>' +
+              '<th style="padding:9px 10px;text-align:right;white-space:nowrap;">Deductions</th>' +
+              '<th style="padding:9px 10px;text-align:right;white-space:nowrap;">Net Payable</th>' +
+              '<th style="padding:9px 10px;text-align:center;white-space:nowrap;">Action</th>' +
             '</tr>' +
           '</thead>' +
           '<tbody>' +
             (filteredBills.length === 0 ?
-              '<tr><td colspan="11" style="text-align:center;padding:16px;color:#64748b;">No bills found matching your search. Create and print bills in BTC Form-35 to auto-populate this master register.</td></tr>' :
+              '<tr><td colspan="11" style="text-align:center;padding:20px;color:#64748b;">No bills found matching your search. Create and print bills in BTC Form-35 to auto-populate this master register.</td></tr>' :
               filteredBills.map(function(b, idx){
-                return '<tr style="border-bottom:1px solid #e2e8f0;' + (idx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
-                  '<td style="padding:7px 10px;color:#64748b;">' + (idx + 1) + '</td>' +
-                  '<td style="padding:7px 10px;color:#475569;white-space:nowrap;">' + h(b.billDate) + '</td>' +
-                  '<td style="padding:7px 10px;font-weight:750;color:#003366;white-space:nowrap;">' + h(b.billNo) + '</td>' +
-                  '<td style="padding:7px 10px;">' +
-                    '<button type="button" onclick="window.openProjectLedger(\'' + h(b.projectCode) + '\')" style="background:none;border:none;color:#003366;font-weight:700;cursor:pointer;text-align:left;padding:0;text-decoration:underline;">' + h(b.projectName || 'Road ' + b.projectCode) + '</button>' +
-                    ' <code>' + h(b.projectCode) + '</code>' +
+                return '<tr style="border-bottom:1px solid #e2e8f0;' + (idx % 2 === 1 ? 'background:#f8fafc;' : 'background:#ffffff;') + '">' +
+                  '<td style="padding:9px 8px;color:#64748b;text-align:center;font-weight:600;">' + (idx + 1) + '</td>' +
+                  '<td style="padding:9px 10px;color:#475569;white-space:nowrap;">' + h(b.billDate) + '</td>' +
+                  '<td style="padding:9px 10px;font-weight:750;color:#003366;white-space:nowrap;">' + h(b.billNo) + '</td>' +
+                  '<td style="padding:9px 12px;min-width:260px;max-width:380px;line-height:1.35;">' +
+                    '<button type="button" onclick="window.openProjectLedger(\'' + h(b.projectCode) + '\')" style="background:none;border:none;color:#0f172a;font-weight:700;cursor:pointer;text-align:left;padding:0;font-size:12.5px;line-height:1.35;">' + h(b.projectName || 'Road ' + b.projectCode) + '</button>' +
+                    '<div style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace;margin-top:2px;">ID: ' + h(b.projectCode) + '</div>' +
                   '</td>' +
-                  '<td style="padding:7px 10px;">' +
-                    '<button type="button" onclick="window.openContractorLedger(\'' + h(b.contractor) + '\')" style="background:none;border:none;color:#0369a1;font-weight:700;cursor:pointer;text-align:left;padding:0;text-decoration:underline;">👤 ' + h(b.contractor || '—') + '</button>' +
+                  '<td style="padding:9px 10px;min-width:140px;">' +
+                    '<button type="button" onclick="window.openContractorLedger(\'' + h(b.contractor) + '\')" style="background:none;border:none;color:#0369a1;font-weight:700;cursor:pointer;text-align:left;padding:0;font-size:12px;">👤 ' + h(b.contractor || '—') + '</button>' +
                   '</td>' +
-                  '<td style="padding:7px 10px;font-weight:700;">' + h(b.agreementNo || '—') + '</td>' +
-                  '<td style="padding:7px 10px;"><span style="background:#eff6ff;color:#1e40af;padding:2px 6px;border-radius:4px;font-weight:600;">' + h(b.period || b.billType) + '</span></td>' +
+                  '<td style="padding:9px 10px;font-weight:600;color:#475569;white-space:nowrap;">' + h(b.agreementNo || '—') + '</td>' +
+                  '<td style="padding:9px 10px;white-space:nowrap;"><span style="background:#eff6ff;color:#1e40af;padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px;">' + h(b.period || b.billType) + '</span></td>' +
                   '<td style="padding:7px 10px;text-align:right;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.grossAmount) + '</td>' +
                   '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.deductAmount) + '</td>' +
                   '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.netAmount) + '</td>' +
