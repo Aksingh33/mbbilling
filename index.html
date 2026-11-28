@@ -13207,7 +13207,8 @@ div.scroll:has(table.btc-excel-table) {
           const qtyVal = isBit ? (m.qty / 1000) : m.qty;
           const key = String(m.mat || '').trim() + '||' + unit;
           if(!matSummaryMap[key]){
-            matSummaryMap[key] = { mat: m.mat, unit: unit, isBitumen: isBit, qty: 0, rate: m.rate || 0, amount: 0, parts: [] };
+            const isSFeeMat = !isBit && isMaterialSFeeApplicable(m.mat, road.code);
+            matSummaryMap[key] = { mat: m.mat, unit: unit, isBitumen: isBit, isSFee: isSFeeMat, qty: 0, rate: m.rate || 0, amount: 0, parts: [] };
           }
           matSummaryMap[key].qty += qtyVal;
           matSummaryMap[key].amount += (isBit ? 0 : (m.amount || 0));
@@ -13216,7 +13217,10 @@ div.scroll:has(table.btc-excel-table) {
           }
         });
       });
-      const matSummaryList = Object.values(matSummaryMap);
+      const matSummaryList = Object.values(matSummaryMap).sort(function(a, b){
+        const rank = function(x){ return x.isBitumen ? 2 : (x.isSFee ? 0 : 1); };
+        return rank(a) - rank(b);
+      });
       if(matSummaryList.length > 0){
         html += '<div style="margin-top:18px;border:1.5px solid #003366;border-radius:8px;overflow:hidden;">' +
           '<div style="background:#003366;color:#ffffff;padding:8px 14px;font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:center;">' +
