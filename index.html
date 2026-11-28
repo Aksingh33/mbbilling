@@ -9632,6 +9632,8 @@ window.renderDLPView = renderDLPView;
 
   // 5. Main Suite Render Function
   function renderReports(targetTab, targetId){
+    const _tpBar = document.getElementById('btcTopProjectBar');
+    if(_tpBar) _tpBar.style.display = 'none';
     if(targetTab) window.currentLedgerTab = targetTab;
     if(targetId){
       if(targetTab === 'contractor') window.selectedLedgerContractor = targetId;
@@ -9839,14 +9841,14 @@ window.renderDLPView = renderDLPView;
               '<tr><td colspan="10" style="text-align:center;padding:14px;color:#64748b;">No bills generated yet for this contractor. When a bill is saved or printed in BTC Form-35, it auto-records here.</td></tr>' :
               currentContractor.bills.map(function(b, bIdx){
                 return '<tr style="border-bottom:1px solid #e2e8f0;' + (bIdx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
-                  '<td style="padding:7px 10px;color:#475569;">' + h(b.billDate) + '</td>' +
-                  '<td style="padding:7px 10px;font-weight:750;color:#003366;">' + h(b.billNo) + '</td>' +
+                  '<td style="padding:7px 10px;color:#475569;white-space:nowrap;">' + h(b.billDate) + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:750;color:#003366;white-space:nowrap;">' + h(b.billNo) + '</td>' +
                   '<td style="padding:7px 10px;">' + h(b.projectName) + ' <code>' + h(b.projectCode) + '</code></td>' +
                   '<td style="padding:7px 10px;font-weight:700;">' + h(b.agreementNo || '—') + '</td>' +
                   '<td style="padding:7px 10px;"><span style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-weight:600;">' + h(b.period || b.billType) + '</span></td>' +
-                  '<td style="padding:7px 10px;text-align:right;font-weight:750;">' + inr(b.grossAmount) + '</td>' +
-                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;">' + inr(b.deductAmount) + '</td>' +
-                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;">' + inr(b.netAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.grossAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.deductAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.netAmount) + '</td>' +
                   '<td style="padding:7px 10px;text-align:center;"><span style="background:#f0fdf4;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:700;">' + (b.isDraft ? 'Active Draft' : 'Finalized') + '</span></td>' +
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
@@ -10008,12 +10010,12 @@ window.renderDLPView = renderDLPView;
               '<tr><td colspan="8" style="text-align:center;padding:14px;color:#64748b;">No bills generated for this project yet. Click "+ Open / Create Bill" above to draft a bill in Billing Form.</td></tr>' :
               currentProject.bills.map(function(b, bIdx){
                 return '<tr style="border-bottom:1px solid #e2e8f0;' + (bIdx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
-                  '<td style="padding:7px 10px;color:#475569;">' + h(b.billDate) + '</td>' +
-                  '<td style="padding:7px 10px;font-weight:750;color:#003366;">' + h(b.billNo) + '</td>' +
+                  '<td style="padding:7px 10px;color:#475569;white-space:nowrap;">' + h(b.billDate) + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:750;color:#003366;white-space:nowrap;">' + h(b.billNo) + '</td>' +
                   '<td style="padding:7px 10px;"><span style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-weight:600;">' + h(b.period || b.billType) + '</span></td>' +
-                  '<td style="padding:7px 10px;text-align:right;font-weight:750;">' + inr(b.grossAmount) + '</td>' +
-                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;">' + inr(b.deductAmount) + '</td>' +
-                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;">' + inr(b.netAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.grossAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.deductAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.netAmount) + '</td>' +
                   '<td style="padding:7px 10px;text-align:center;"><span style="background:#f0fdf4;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:700;">' + (b.isDraft ? 'Active Draft' : 'Finalized') + '</span></td>' +
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
@@ -10105,8 +10107,7 @@ window.renderDLPView = renderDLPView;
     let html = '<div class="btc-module-panel" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin-bottom:14px;">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">' +
         '<div>' +
-          '<h3 style="margin:0;font-size:17px;font-weight:800;color:#003366;">📋 Master Billing Register (सम्पूर्ण बिल खाता बही)</h3>' +
-          '<p style="margin:2px 0 0;font-size:12px;color:#64748b;">All finalized BTC Form-35 bills & active measurements, fully linked to Road Works & Contractor Accounts</p>' +
+          '<h3 style="margin:0;font-size:16px;font-weight:800;color:#003366;">📋 Master Billing Register (सम्पूर्ण बिल खाता बही)</h3>' +
         '</div>' +
         '<div style="font-size:12.5px;color:#475569;font-weight:700;background:#f8fafc;padding:6px 12px;border-radius:6px;border:1px solid #e2e8f0;">' +
           'Showing: <span style="color:#003366;">' + filteredBills.length + ' of ' + allBills.length + ' Bills</span> | Gross: <span style="color:#0f172a;">' + inr(totalGross) + '</span> | Net: <span style="color:#15803d;">' + inr(totalNet) + '</span>' +
@@ -10152,8 +10153,8 @@ window.renderDLPView = renderDLPView;
               filteredBills.map(function(b, idx){
                 return '<tr style="border-bottom:1px solid #e2e8f0;' + (idx % 2 === 1 ? 'background:#f8fafc;' : '') + '">' +
                   '<td style="padding:7px 10px;color:#64748b;">' + (idx + 1) + '</td>' +
-                  '<td style="padding:7px 10px;color:#475569;">' + h(b.billDate) + '</td>' +
-                  '<td style="padding:7px 10px;font-weight:750;color:#003366;">' + h(b.billNo) + '</td>' +
+                  '<td style="padding:7px 10px;color:#475569;white-space:nowrap;">' + h(b.billDate) + '</td>' +
+                  '<td style="padding:7px 10px;font-weight:750;color:#003366;white-space:nowrap;">' + h(b.billNo) + '</td>' +
                   '<td style="padding:7px 10px;">' +
                     '<button type="button" onclick="window.openProjectLedger(\'' + h(b.projectCode) + '\')" style="background:none;border:none;color:#003366;font-weight:700;cursor:pointer;text-align:left;padding:0;text-decoration:underline;">' + h(b.projectName || 'Road ' + b.projectCode) + '</button>' +
                     ' <code>' + h(b.projectCode) + '</code>' +
@@ -10163,9 +10164,9 @@ window.renderDLPView = renderDLPView;
                   '</td>' +
                   '<td style="padding:7px 10px;font-weight:700;">' + h(b.agreementNo || '—') + '</td>' +
                   '<td style="padding:7px 10px;"><span style="background:#eff6ff;color:#1e40af;padding:2px 6px;border-radius:4px;font-weight:600;">' + h(b.period || b.billType) + '</span></td>' +
-                  '<td style="padding:7px 10px;text-align:right;font-weight:750;">' + inr(b.grossAmount) + '</td>' +
-                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;">' + inr(b.deductAmount) + '</td>' +
-                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;">' + inr(b.netAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.grossAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#dc2626;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.deductAmount) + '</td>' +
+                  '<td style="padding:7px 10px;text-align:right;color:#15803d;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(b.netAmount) + '</td>' +
                   '<td style="padding:7px 10px;text-align:center;white-space:nowrap;">' +
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
                     '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">🖨️ Form-35</button>' +
@@ -10173,10 +10174,10 @@ window.renderDLPView = renderDLPView;
                 '</tr>';
               }).join('') +
               '<tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #cbd5e1;">' +
-                '<td colspan="7" style="padding:8px 10px;text-align:right;color:#0f172a;">FILTERED TOTAL:</td>' +
-                '<td style="padding:8px 10px;text-align:right;color:#003366;">' + inr(totalGross) + '</td>' +
-                '<td style="padding:8px 10px;text-align:right;color:#dc2626;">' + inr(totalDeduct) + '</td>' +
-                '<td style="padding:8px 10px;text-align:right;color:#15803d;">' + inr(totalNet) + '</td>' +
+                '<td colspan="7" style="padding:8px 10px;text-align:right;color:#0f172a;white-space:nowrap;">FILTERED TOTAL:</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#003366;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(totalGross) + '</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#dc2626;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(totalDeduct) + '</td>' +
+                '<td style="padding:8px 10px;text-align:right;color:#15803d;white-space:nowrap;font-variant-numeric:tabular-nums;">' + inr(totalNet) + '</td>' +
                 '<td></td>' +
               '</tr>'
             ) +
