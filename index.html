@@ -607,8 +607,9 @@ html,body{margin:0!important;padding:0!important;background:white!important}
  @page{size:A4 portrait;margin:0}
  html,body{width:210mm!important;max-width:210mm!important;min-width:0!important;margin:0!important;padding:0!important;background:white!important;zoom:1!important;overflow:visible!important}
  .btc-shell-sidebar,.btc-shell-top,.btc-dashboard-cards,.btc-print-heading,
- .btc-workspace-shell,.btc-modules,.btc-modal-backdrop,.toolbar,.entry,
+ .btc-workspace-shell,.btc-modal-backdrop,.toolbar,.entry,
  #btcFixedBillActions,#btcFloatingSaveBtn,#btcTopProjectBar,.no-print{display:none!important}
+ body:not(.btc-print-materials-active) .btc-modules{display:none!important}
  .btc-shell-main{display:block!important;width:210mm!important;max-width:210mm!important;min-width:0!important;margin:0!important;padding:0!important}
  #pages{display:block!important;visibility:visible!important;width:210mm!important;max-width:210mm!important;margin:0!important;padding:0!important;background:#fff!important}
  #pages>.paper{box-sizing:border-box!important;display:block!important;visibility:visible!important;position:relative!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:13mm 16mm 10mm!important;overflow:hidden!important;border:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}
@@ -2710,9 +2711,11 @@ body #detailsEntry label:has(input[data-key="billserial"]) {
   body.btc-print-materials-active .no-print {
     display: none !important;
   }
-  body.btc-print-materials-active .btc-modules,
-  body.btc-print-materials-active .btc-shell-main {
+  html body.btc-print-materials-active #btcModules.btc-modules,
+  html body.btc-print-materials-active .btc-modules,
+  html body.btc-print-materials-active .btc-shell-main {
     display: block !important;
+    visibility: visible !important;
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
