@@ -605,7 +605,7 @@ html,body{margin:0!important;padding:0!important;background:white!important}
 }
 @media print {
  @page{size:A4 portrait;margin:0}
- html,body{margin:0!important;padding:0!important;background:white!important}
+ html,body{width:210mm!important;min-width:210mm!important;margin:0!important;padding:0!important;background:white!important;zoom:1!important}
  .btc-shell-sidebar,.btc-shell-top,.btc-dashboard-cards,.btc-print-heading,
  .btc-workspace-shell,.btc-modules,.btc-modal-backdrop,.toolbar,.entry{display:none!important}
  .btc-shell-main{display:contents!important}
@@ -7117,43 +7117,10 @@ const shell=document.createElement('section');shell.className='btc-modules';shel
 const names=['stock','materials_master','challan_entry','items','masteritems','aboutproject','dlp','contractorprojects','overview','mb','projects','tasks','materials','drawings','vendors','expenses','advances','payments','approvals','reports','inventory','equipment','contacts','documents','settings'];
 const labels={materials_master:'Materials',challan_entry:'Challan Entry',stock:'Stock Register',items:'Project Items',aboutproject:'About Project',dlp:'Out of DLP',contractorprojects:'Contractor-wise Projects',overview:'Overview',reports:'Reports',settings:'Settings',...Object.fromEntries(Object.entries(definitions).map(([k,v])=>[k,v.title]))};
 const nav=document.querySelector('.btc-shell-sidebar');if(nav){
- const navItem=(k,icon,title,extraClass='')=>'<button type="button" class="btc-side-link'+(extraClass?' '+extraClass:'')+'" data-module="'+k+'"><span>'+icon+'</span><span class="btc-nav-text">'+title+'</span></button>';
- const navGroups=[
-  {id:'billing',icon:'📝',title:'Billing',items:[['bill','📝','Billing'],['mb','▤','Measurement Book (MB)'],['vendors','🧾','Bill Ledger Register'],['reports','🏛️','Master Ledger Suite']]},
-  {id:'project',icon:'🏗️',title:'Project',items:[['projects','▣','Projects'],['aboutproject','ⓘ','About Project'],['items','📦','Project Items (BOQ)'],['dlp','📋','Out of DLP']]},
-  {id:'material',icon:'🚛',title:'Material & Challan',items:[['challan_entry','📑','Challan Entry'],['stock','📋','Stock Register'],['materials','▥','Material Statement & S.Fee'],['materials_master','🧪','Materials Master'],['masteritems','▦','Master Items']]},
-  {id:'contractor',icon:'👷',title:'Contractor',items:[['contacts','👥','Contractors'],['contractorprojects','📑','Contractor Ledger']]}
- ];
- let savedOpenGroups={billing:true};
- try{const raw=localStorage.getItem('btc_nav_open_groups_v1');if(raw)savedOpenGroups=JSON.parse(raw)||savedOpenGroups;}catch(e){}
- const groupsHtml=navGroups.map(g=>{
-  const isOpen=!!savedOpenGroups[g.id];
-  return '<div class="btc-nav-group'+(isOpen?' open':'')+'" data-group="'+g.id+'">'+
-   '<button type="button" class="btc-nav-group-header" onclick="window.btcToggleNavGroup(\''+g.id+'\')">'+
-    '<span class="btc-group-icon">'+g.icon+'</span>'+
-    '<span class="btc-group-title">'+g.title+'</span>'+
-    '<span class="btc-group-count">'+g.items.length+'</span>'+
-    '<span class="btc-group-arrow">▸</span>'+
-   '</button>'+
-   '<div class="btc-nav-submenu">'+g.items.map(x=>navItem(x[0],x[1],x[2],'btc-sub-link')).join('')+'</div>'+
-  '</div>';
- }).join('');
+ const navItem=(k,icon,title)=>'<button type="button" class="btc-side-link" data-module="'+k+'"><span>'+icon+'</span><span class="btc-nav-text">'+title+'</span></button>';
  nav.innerHTML='<div class="btc-brand" onclick="show(\'overview\')" style="cursor:pointer;" title="MB-Billing ERP"><span class="btc-brand-icon">₹</span><span>MB-Billing<span id="mbLiveSyncBadge" class="mb-sync-dot" data-status="saved" title="Google Sheets Connected"></span><small>Project & Billing ERP</small></span></div><div class="btc-nav-label">BILLING WORKSPACE</div>'+
-  navItem('overview','▦','Overview')+
-  groupsHtml+
-  '<div class="btc-nav-label" style="margin-top:10px;">SYSTEM</div>'+
-  navItem('settings','⚙','Settings & Backup');
+ [['overview','▦','Overview'],['bill','📝','Billing'],['mb','▤','Measurement Book (MB)'],['materials','▥','Material Statement & S.Fee'],['stock','📋','Stock Register'],['challan_entry','📑','Challan Entry'],['items','📦','Project Items (BOQ)'],['masteritems','▦','Master Items'],['materials_master','🧪','Materials Master'],['projects','▣','Projects'],['aboutproject','ⓘ','About Project'],['dlp','📋','Out of DLP'],['contractorprojects','📑','Contractor Ledger'],['contacts','👥','Contractors'],['vendors','🧾','Bill Ledger Register'],['reports','🏛️','Master Ledger Suite'],['settings','⚙','Settings & Backup']].map(x=>navItem(...x)).join('');
 }
-window.btcToggleNavGroup=function(groupId){
- const grp=document.querySelector('.btc-nav-group[data-group="'+groupId+'"]');
- if(!grp)return;
- grp.classList.toggle('open');
- try{
-  const stateMap={};
-  document.querySelectorAll('.btc-nav-group[data-group]').forEach(el=>{stateMap[el.dataset.group]=el.classList.contains('open');});
-  localStorage.setItem('btc_nav_open_groups_v1',JSON.stringify(stateMap));
- }catch(e){}
-};
 const tabs=document.querySelector('.btc-shell-tabs');if(tabs)tabs.innerHTML=['overview','vendors','expenses','advances','payments','approvals','reports'].map(k=>'<button type="button" data-module="'+k+'">'+labels[k]+'</button>').join('');
 const originalNodes=[document.querySelector('.btc-dashboard-cards'),document.querySelector('.toolbar'),document.querySelector('.entry'),document.querySelector('.btc-print-heading'),document.getElementById('pages')];
 const billActions=document.createElement('nav');
@@ -8228,6 +8195,11 @@ window.addEventListener('focus', function(){
 });
 
 window.mbInstantSaveAll = async function(){
+  const hasDirty = !!window.__hasUnsavedChanges || (window.mbBackend && typeof window.mbBackend.dirty === 'function' && window.mbBackend.dirty());
+  if(!hasDirty){
+    if(typeof window.btcSetDirtyState === 'function') window.btcSetDirtyState(false);
+    return;
+  }
   window.__hasUserEditedLocally = true;
   const btn = document.getElementById('btcFloatingSaveBtn');
   const allBtns = document.querySelectorAll('.btc-instant-save-pill, .btc-floating-save-btn');
@@ -13079,7 +13051,6 @@ div.scroll:has(table.btc-excel-table) {
               '<th style="width:115px;text-align:right;padding:8px 8px;border:1px solid #cbd5e1;">Material Qty</th>' +
               '<th style="width:100px;text-align:right;padding:8px 8px;border:1px solid #cbd5e1;">Rate (₹)</th>' +
               '<th style="width:115px;text-align:right;padding:8px 10px;border:1px solid #cbd5e1;">Amount (₹)</th>' +
-              '<th style="width:105px;text-align:center;padding:8px 6px;border:1px solid #cbd5e1;">S.Fee Status</th>' +
             '</tr>' +
           '</thead>' +
           '<tbody>';
@@ -13096,7 +13067,7 @@ div.scroll:has(table.btc-excel-table) {
             '<td style="text-align:center;color:#64748b;font-weight:700;padding:8px 4px;border:1px solid #e2e8f0;">' + rowCounter + '</td>' +
             '<td style="font-weight:750;color:#0f172a;padding:8px 10px;border:1px solid #e2e8f0;">' + h(item.shortName || item.name) + '</td>' +
             '<td style="text-align:right;font-weight:700;color:#0f172a;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + item.executedQty.toFixed(3) + ' <span style="color:#64748b;font-size:10.5px;">' + h(item.unit) + '</span></td>' +
-            '<td style="padding:8px 10px;border:1px solid #e2e8f0;color:#64748b;" colspan="5">No material consumed</td>' +
+            '<td style="padding:8px 10px;border:1px solid #e2e8f0;color:#64748b;" colspan="4">No material consumed</td>' +
           '</tr>';
           return;
         }
@@ -13125,7 +13096,6 @@ div.scroll:has(table.btc-excel-table) {
             '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#92400e' : '#1e40af') + ';padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + qtyVal.toFixed(3) + ' <span style="font-size:10px;color:#64748b;">' + unit + '</span></td>' +
             '<td style="text-align:right;color:#475569;font-weight:700;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + rateDisplay + '</td>' +
             '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#94a3b8' : '#15803d') + ';padding:8px 10px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + amtDisplay + '</td>' +
-            '<td style="text-align:center;padding:8px 6px;border:1px solid #e2e8f0;">' + sFeeBadge + '</td>' +
           '</tr>';
         });
       });
@@ -13137,7 +13107,7 @@ div.scroll:has(table.btc-excel-table) {
             '<td colspan="6" style="text-align:right;padding:10px 14px;font-size:12px;color:#334155;border:1px solid #cbd5e1;">' +
               'Total Material Value (कुल सामग्री मूल्य):' +
             '</td>' +
-            '<td colspan="2" style="text-align:right;padding:10px 14px;font-size:13px;color:#0f172a;font-weight:800;border:1px solid #cbd5e1;font-variant-numeric:tabular-nums;">' +
+            '<td style="text-align:right;padding:10px 14px;font-size:13px;color:#0f172a;font-weight:800;border:1px solid #cbd5e1;font-variant-numeric:tabular-nums;">' +
               '₹ ' + fmtInr(totalMaterialCost) +
             '</td>' +
           '</tr>' +
