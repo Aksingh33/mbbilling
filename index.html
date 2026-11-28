@@ -9727,7 +9727,26 @@ window.renderDLPView = renderDLPView;
     if(typeof window.show === 'function') window.show('bill');
   };
 
-  window.deleteMasterBill = function(billId, projectCode){
+  window.btcShowSmallPopup = function(msg){
+  let box = document.getElementById('btcSmallWarningPopup');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'btcSmallWarningPopup';
+    box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:9999999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    box.innerHTML = '<div style="background:#fff;border:1.5px solid #dc2626;border-radius:10px;max-width:380px;width:100%;padding:16px 18px;box-shadow:0 12px 30px rgba(0,0,0,0.22);text-align:center;">' +
+      '<div style="font-size:14px;font-weight:800;color:#dc2626;margin-bottom:6px;">Duplicate Warning</div>' +
+      '<div id="btcSmallWarningMsg" style="font-size:12.5px;color:#1e293b;line-height:1.45;margin-bottom:14px;"></div>' +
+      '<button type="button" id="btcSmallWarningOk" style="background:#003366;color:#fff;border:none;border-radius:6px;padding:6px 20px;font-size:12.5px;font-weight:700;cursor:pointer;">OK</button>' +
+    '</div>';
+    document.body.appendChild(box);
+    box.querySelector('#btcSmallWarningOk').onclick = () => { box.style.display = 'none'; };
+    box.onclick = (e) => { if(e.target === box) box.style.display = 'none'; };
+  }
+  box.querySelector('#btcSmallWarningMsg').textContent = msg;
+  box.style.display = 'flex';
+  box.querySelector('#btcSmallWarningOk').focus();
+};
+window.deleteMasterBill = function(billId, projectCode){
     if(!billId) return;
     if(!confirm('Are you sure you want to permanently delete this bill ledger entry?')) return;
     if(typeof db !== 'undefined' && Array.isArray(db.vendors)){
@@ -14053,7 +14072,7 @@ function renderStockRegister(){
       });
       if(dupChallan){
         const usedProj = dupChallan.projectName || dupChallan.project || (dupChallan.projectCode ? ('Project ID: ' + dupChallan.projectCode) : 'Current Project');
-        alert('Duplicate Challan No.! Challan "' + enteredNo + '" is already used in Project: "' + usedProj + '". Duplicate entry is not allowed.');
+        window.btcShowSmallPopup('Duplicate Challan No. "' + enteredNo + '" is already used in Project: "' + usedProj + '".');
         numInput.focus();
         return;
       }
