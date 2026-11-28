@@ -8627,7 +8627,7 @@ function openForm(k,id){
     (recordKey!=='projects'&&recordKey!=='contacts'&&obj.name&&norm(x.name)===norm(obj.name)&&norm(x.project)===norm(obj.project))
    ));
    if(dup){
-    if(!confirm('⚠️ Duplicate Warning: "'+(obj.name||obj.code)+'" already exists! Kya aap phir bhi save karna chahte hain?')) return;
+    if(!confirm('Duplicate Warning: "'+(obj.name||obj.code)+'" already exists. Do you still want to save?')) return;
    }
   }
   if(recordKey==='projects'){
@@ -9727,14 +9727,13 @@ window.renderDLPView = renderDLPView;
     if(typeof window.show === 'function') window.show('bill');
   };
 
-  window.deleteMasterBill = function(billId){
+  window.deleteMasterBill = function(billId, projectCode){
     if(!billId) return;
-    if(!confirm('⚠️ Kya aap is bill ledger entry ko permanently delete karna chahte hain?')) return;
-    let deleted = false;
+    if(!confirm('Are you sure you want to permanently delete this bill ledger entry?')) return;
     if(typeof db !== 'undefined' && Array.isArray(db.vendors)){
       const before = db.vendors.length;
       db.vendors = db.vendors.filter(v => String(v.id) !== String(billId));
-      if(db.vendors.length !== before){ deleted = true; if(typeof saveDB === 'function') saveDB(); }
+      if(db.vendors.length !== before && typeof saveDB === 'function') saveDB();
     }
     try {
       ['btc35_bill_history_v1','btc25_bill_history_v1','btc35_printed_bills_v1'].forEach(k => {
@@ -9743,9 +9742,22 @@ window.renderDLPView = renderDLPView;
         const arr = JSON.parse(raw);
         if(Array.isArray(arr)){
           const next = arr.filter(x => String(x.id) !== String(billId));
-          if(next.length !== arr.length){ localStorage.setItem(k, JSON.stringify(next)); deleted = true; }
+          if(next.length !== arr.length) localStorage.setItem(k, JSON.stringify(next));
         }
       });
+      if(projectCode){
+        ['btc35_road_' + projectCode, 'btc25_road_' + projectCode].forEach(rk => {
+          const raw = localStorage.getItem(rk);
+          if(!raw) return;
+          const st = JSON.parse(raw);
+          if(st && Array.isArray(st.bill)){
+            if(String(billId).startsWith('draft-')){
+              st.bill = [];
+              localStorage.setItem(rk, JSON.stringify(st));
+            }
+          }
+        });
+      }
     } catch(e){}
     if(typeof window.renderReports === 'function') window.renderReports('bill');
   };
@@ -9986,7 +9998,7 @@ window.renderDLPView = renderDLPView;
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
                     '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
                     '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📦 Stock</button>' +
-                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
+                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\', \'' + h(b.projectCode || '') + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
@@ -10155,7 +10167,7 @@ window.renderDLPView = renderDLPView;
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
                     '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
                     '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📦 Stock</button>' +
-                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
+                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\', \'' + h(b.projectCode || '') + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
@@ -10307,7 +10319,7 @@ window.renderDLPView = renderDLPView;
                     '<button type="button" onclick="window.openBillInBillingForm(\'' + h(b.id) + '\')" style="background:#1d4ed8;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📝 Open</button>' +
                     '<button type="button" onclick="window.printForm35Bill(\'' + h(b.id) + '\')" style="background:#003366;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">🖨️ Form-35</button>' +
                     '<button type="button" onclick="window.openProjectStock(\'' + h(b.projectCode) + '\')" style="background:#0f766e;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;">📦 Stock</button>' +
-                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
+                    '<button type="button" onclick="window.deleteMasterBill(\'' + h(b.id) + '\', \'' + h(b.projectCode || '') + '\')" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;" title="Delete Bill Ledger">🗑️</button>' +
                   '</td>' +
                 '</tr>';
               }).join('') +
@@ -14040,7 +14052,7 @@ function renderStockRegister(){
       });
       if(dupChallan){
         const usedProj = dupChallan.projectName || dupChallan.project || (dupChallan.projectCode ? ('Project ID: ' + dupChallan.projectCode) : 'Current Project');
-        alert('⚠️ Duplicate Challan No.!\nचालान संख्या \'' + enteredNo + '\' पहले से Project: "' + usedProj + '" में उपयोग हो चुका है।\nDuplicate entry allowed नहीं है।');
+        alert('Duplicate Challan No.! Challan "' + enteredNo + '" is already used in Project: "' + usedProj + '". Duplicate entry is not allowed.');
         numInput.focus();
         return;
       }
