@@ -12364,6 +12364,149 @@ div.scroll:has(table.btc-excel-table) {
     } catch(e){}
   }
 
+  // ==============================================================================
+  // S.FEE (10%) MATERIAL APPLICABILITY CONFIGURATION & SELECTION
+  // ==============================================================================
+  const DEFAULT_SFEE_CONFIG = {
+    categories: {
+      stoneChips: true,    // Stone Chips / Aggregates (40mm, 20mm, 10mm, screening, etc.)
+      coarseSand: true,    // Coarse Sand / Red Sand / C.Sand
+      localSand: true,     // Local Sand / White Sand
+      earth: true,         // Earth Work / Soil
+      bricks: true,        // Bricks
+      otherMinerals: true, // Filler, Filter media, Binding material
+      cement: false,       // Cement (typically exempt from minor mineral royalty)
+      bitumen: false       // Bitumen (petroleum product, quantity based)
+    },
+    materials: {}          // Specific material overrides: { "Cement (KG)": false, ... }
+  };
+
+  function getSFeeApplicableConfig(projectCode){
+    const pCode = String(projectCode || '').trim();
+    const key = pCode ? ('btc_sfee_cfg_' + pCode) : 'btc_sfee_cfg_global';
+    try {
+      const raw = localStorage.getItem(key);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        return {
+          categories: Object.assign({}, DEFAULT_SFEE_CONFIG.categories, parsed.categories || {}),
+          materials: Object.assign({}, DEFAULT_SFEE_CONFIG.materials, parsed.materials || {})
+        };
+      }
+      if(pCode){
+        const globalRaw = localStorage.getItem('btc_sfee_cfg_global');
+        if(globalRaw){
+          const parsed = JSON.parse(globalRaw);
+          return {
+            categories: Object.assign({}, DEFAULT_SFEE_CONFIG.categories, parsed.categories || {}),
+            materials: Object.assign({}, DEFAULT_SFEE_CONFIG.materials, parsed.materials || {})
+          };
+        }
+      }
+    } catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULT_SFEE_CONFIG));
+  }
+  window.getSFeeApplicableConfig = getSFeeApplicableConfig;
+
+  function saveSFeeApplicableConfig(cfg, projectCode){
+    const pCode = String(projectCode || '').trim();
+    const key = pCode ? ('btc_sfee_cfg_' + pCode) : 'btc_sfee_cfg_global';
+    try {
+      localStorage.setItem(key, JSON.stringify(cfg));
+      localStorage.setItem('btc_sfee_cfg_global', JSON.stringify(cfg));
+    } catch(e){}
+  }
+  window.saveSFeeApplicableConfig = saveSFeeApplicableConfig;
+
+  function getMaterialCategoryKey(matName){
+    const m = String(matName || '').toLowerCase();
+    if(m.includes('bitumen') || m.includes('emulsion') || m.includes('vg-') || m.includes('s-90') || m.includes('s-65')){
+      return 'bitumen';
+    }
+    if(m.includes('cement')){
+      return 'cement';
+    }
+    if(m.includes('brick')){
+      return 'bricks';
+    }
+    if(m.includes('earth') || m.includes('soil') || m.includes('mitti')){
+      return 'earth';
+    }
+    if(m.includes('c.sand') || m.includes('coarse sand') || m.includes('red sand') || m.includes('sone')){
+      return 'coarseSand';
+    }
+    if(m.includes('local sand') || m.includes('2.36 mm below') || m.includes('river bed') || m.includes('white sand')){
+      return 'localSand';
+    }
+    if(m.includes('stone') || m.includes('aggregate') || m.includes('chips') || m.includes('screening') || m.includes('mm to') || m.includes('mm & below') || m.includes('mm aggregates') || m.includes('40mm') || m.includes('20 mm') || m.includes('10 mm') || m.includes('63mm') || m.includes('53 mm') || m.includes('45mm') || m.includes('25 mm') || m.includes('22.4mm') || m.includes('13.2 mm') || m.includes('9.5 mm') || m.includes('5mm') || m.includes('4.75 mm')){
+      return 'stoneChips';
+    }
+    return 'otherMinerals';
+  }
+  window.getMaterialCategoryKey = getMaterialCategoryKey;
+
+  function isMaterialSFeeApplicable(matName, projectCode){
+    const cfg = getSFeeApplicableConfig(projectCode);
+    if(cfg.materials && cfg.materials[matName] !== undefined){
+      return !!cfg.materials[matName];
+    }
+    const cat = getMaterialCategoryKey(matName);
+    return !!(cfg.categories && cfg.categories[cat]);
+  }
+  window.isMaterialSFeeApplicable = isMaterialSFeeApplicable;
+
+  window.toggleSFeeCategory = function(catKey, isChecked){
+    const road = (typeof getActiveRoad === 'function' ? getActiveRoad() : null) || { code: '' };
+    const cfg = getSFeeApplicableConfig(road.code);
+    cfg.categories[catKey] = !!isChecked;
+    saveSFeeApplicableConfig(cfg, road.code);
+    if(typeof window.btcSyncProjectMaterialSFee === 'function') window.btcSyncProjectMaterialSFee();
+    if(typeof renderMaterials === 'function') renderMaterials();
+  };
+
+  window.toggleMaterialSFee = function(matName, isChecked){
+    const road = (typeof getActiveRoad === 'function' ? getActiveRoad() : null) || { code: '' };
+    const cfg = getSFeeApplicableConfig(road.code);
+    cfg.materials = cfg.materials || {};
+    cfg.materials[matName] = !!isChecked;
+    saveSFeeApplicableConfig(cfg, road.code);
+    if(typeof window.btcSyncProjectMaterialSFee === 'function') window.btcSyncProjectMaterialSFee();
+    if(typeof renderMaterials === 'function') renderMaterials();
+    if(typeof window.renderMaterialsMaster === 'function' && document.getElementById('materialsMasterContainer')) window.renderMaterialsMaster();
+  };
+
+  window.setSFeePreset = function(preset){
+    const road = (typeof getActiveRoad === 'function' ? getActiveRoad() : null) || { code: '' };
+    const cfg = getSFeeApplicableConfig(road.code);
+    cfg.materials = {};
+    if(preset === 'minor'){
+      cfg.categories = {
+        stoneChips: true,
+        coarseSand: true,
+        localSand: true,
+        earth: true,
+        bricks: true,
+        otherMinerals: true,
+        cement: false,
+        bitumen: false
+      };
+    } else if(preset === 'all'){
+      for(let k in cfg.categories) cfg.categories[k] = true;
+    } else if(preset === 'none'){
+      for(let k in cfg.categories) cfg.categories[k] = false;
+    }
+    saveSFeeApplicableConfig(cfg, road.code);
+    if(typeof window.btcSyncProjectMaterialSFee === 'function') window.btcSyncProjectMaterialSFee();
+    if(typeof renderMaterials === 'function') renderMaterials();
+  };
+
+  window.resetSFeeDefaults = function(){
+    const road = (typeof getActiveRoad === 'function' ? getActiveRoad() : null) || { code: '' };
+    saveSFeeApplicableConfig(JSON.parse(JSON.stringify(DEFAULT_SFEE_CONFIG)), road.code);
+    if(typeof window.btcSyncProjectMaterialSFee === 'function') window.btcSyncProjectMaterialSFee();
+    if(typeof renderMaterials === 'function') renderMaterials();
+  };
+
   function calculateProjectMaterials(curState, rateYear){
     curState = curState || getActiveState();
     const bill = curState?.bill || [];
@@ -12376,7 +12519,8 @@ div.scroll:has(table.btc-excel-table) {
 
     const matTotals = {};
     const itemBreakdown = [];
-    let totalMinorMineralCost = 0;
+    let totalMaterialCost = 0;
+    let totalSFeeBaseCost = 0;
 
     bill.forEach(function(row){
       const m = master.find(function(x){ return x.id === row.id; });
@@ -12432,21 +12576,29 @@ div.scroll:has(table.btc-excel-table) {
       }
     });
 
-    // Calculate amounts ONLY for minor minerals!
-    // Bitumen: NO rate, NO amount, only quantity!
+    // Calculate amounts with S.Fee Applicability
     const materialList = Object.values(matTotals).map(function(item){
-      if(item.isBitumen){
-        item.rate = 0;
-        item.amount = 0; // Pure quantity, no monetary cost
+      const isBit = item.isBitumen;
+      const isSFee = isMaterialSFeeApplicable(item.name, pCode);
+      item.isSFeeApplicable = isSFee;
+
+      if(isBit){
+        item.rate = Number(rates[item.name]) || 0;
+        item.amount = 0; // Pure quantity in MT
       } else {
         item.amount = item.qty * item.rate;
-        totalMinorMineralCost += item.amount;
+        totalMaterialCost += item.amount;
+      }
+
+      if(isSFee){
+        const baseAmt = isBit ? (item.qty * (Number(rates[item.name]) || 0)) : item.amount;
+        totalSFeeBaseCost += baseAmt;
       }
       return item;
     });
 
-    // Seigniorage Fee (S.Fee @ 10%) on minor minerals only
-    const sFee = Math.round(totalMinorMineralCost * 0.10);
+    // Seigniorage Fee (S.Fee @ 10%) on user-selected materials only!
+    const sFee = Math.round(totalSFeeBaseCost * 0.10);
 
     // Filter to ONLY materials with executed quantity > 0!
     const nonZeroMaterials = materialList.filter(function(item){
@@ -12467,9 +12619,10 @@ div.scroll:has(table.btc-excel-table) {
     return {
       materials: nonZeroMaterials,
       itemBreakdown: itemBreakdown,
-      totalMinorMineralCost: totalMinorMineralCost,
-      totalMaterialCost: totalMinorMineralCost,
-      totalBitumenCost: 0, // No bitumen monetary cost
+      totalMinorMineralCost: totalSFeeBaseCost,
+      totalMaterialCost: totalMaterialCost,
+      totalSFeeBaseCost: totalSFeeBaseCost,
+      totalBitumenCost: 0,
       totalBitumenKg: totalBitumenKg,
       totalBitumenMt: totalBitumenMt,
       sFee: sFee,
@@ -12477,7 +12630,7 @@ div.scroll:has(table.btc-excel-table) {
     };
   }
 
-  
+
   // ==============================================================================
   // CONTRACTOR STOCK RECONCILIATION & DEDUCTION RECORDING
   // ==============================================================================
@@ -12707,8 +12860,10 @@ div.scroll:has(table.btc-excel-table) {
     const currentYear = getProjectRateYear(road.code);
     const res = syncProjectMaterialSFee(currentYear);
     const activeItems = (res.itemBreakdown || []).filter(function(it){ return it.executedQty > 0.0001; });
-    const totalMinorMineralCost = Number(res.totalMinorMineralCost || 0);
-    const sFee = Number(res.sFee || Math.round(totalMinorMineralCost * 0.10));
+    const totalSFeeBaseCost = Number(res.totalSFeeBaseCost || res.totalMinorMineralCost || 0);
+    const totalMaterialCost = Number(res.totalMaterialCost || totalSFeeBaseCost);
+    const sFee = Number(res.sFee || Math.round(totalSFeeBaseCost * 0.10));
+    const sFeeCfg = getSFeeApplicableConfig(road.code);
 
     const fmtInr = function(v){
       return (Number(v || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -12726,11 +12881,66 @@ div.scroll:has(table.btc-excel-table) {
     '</div>';
 
     // Top project switcher bar (no-print)
-    html += '<div class="no-print" style="padding:8px 14px;background:#f8fafc;margin-bottom:16px;border:1px solid #e2e8f0;border-radius:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
+    html += '<div class="no-print" style="padding:8px 14px;background:#f8fafc;margin-bottom:14px;border:1px solid #e2e8f0;border-radius:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
       '<div style="flex:1;min-width:300px;">' +
         renderRoadDropdown(road.code, 'mbSwitchRoad') +
       '</div>' +
       '<div style="font-size:12px;color:#64748b;">Rate Basis: <b>SOR ' + h(currentYear) + '</b></div>' +
+    '</div>';
+
+    // S.FEE (10%) MATERIAL APPLICABILITY CONFIGURATION CARD (no-print)
+    html += '<div class="no-print" style="background:#ffffff;border:1.5px solid #003366;border-radius:10px;padding:16px 20px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,51,102,0.06);">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">' +
+        '<div>' +
+          '<h3 style="margin:0;font-size:15px;font-weight:800;color:#003366;display:flex;align-items:center;gap:6px;">' +
+            '<span>⚙️ S.Fee (10%) Material Applicability Options (सामग्री चयन विकल्प):</span>' +
+            '<span style="font-size:11px;background:#e8f0fe;color:#003366;padding:2px 8px;border-radius:10px;font-weight:750;border:1px solid #bfdbfe;">Auto-Sync to Form-35</span>' +
+          '</h3>' +
+          '<p style="margin:3px 0 0;font-size:12px;color:#475569;">' +
+            'चुनिए कि किन-किन सामग्रियों (Materials) पर 10% S.Fee (स्वामित्व शुल्क / रॉयल्टी) लागू होगा। केवल चयनित सामग्रियों की राशि पर 10% सेस निकलेगा:' +
+          '</p>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button type="button" onclick="window.setSFeePreset(\'minor\')" style="background:#eff6ff;border:1px solid #93c5fd;color:#1e40af;font-size:11.5px;font-weight:750;padding:5px 10px;border-radius:6px;cursor:pointer;">✨ Minor Minerals Only (Standard PWD)</button>' +
+          '<button type="button" onclick="window.setSFeePreset(\'all\')" style="background:#f0fdf4;border:1px solid #86efac;color:#166534;font-size:11.5px;font-weight:750;padding:5px 10px;border-radius:6px;cursor:pointer;">⚡ Select All</button>' +
+          '<button type="button" onclick="window.setSFeePreset(\'none\')" style="background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:11.5px;font-weight:750;padding:5px 10px;border-radius:6px;cursor:pointer;">❌ Deselect All</button>' +
+          '<button type="button" onclick="window.resetSFeeDefaults()" style="background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-size:11.5px;font-weight:750;padding:5px 10px;border-radius:6px;cursor:pointer;">🔄 Reset</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:8px;background:#f8fafc;padding:12px 14px;border-radius:8px;border:1px solid #e2e8f0;">' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:8px 12px;border:1.5px solid ' + (sFeeCfg.categories.stoneChips ? '#003366' : '#cbd5e1') + ';border-radius:6px;font-size:12px;font-weight:700;color:#0f172a;">' +
+          '<input type="checkbox" ' + (sFeeCfg.categories.stoneChips ? 'checked' : '') + ' onchange="window.toggleSFeeCategory(\'stoneChips\', this.checked)" style="width:16px;height:16px;cursor:pointer;">' +
+          '<span>🪨 Stone Chips / Aggregates (गिट्टी)</span>' +
+        '</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:8px 12px;border:1.5px solid ' + (sFeeCfg.categories.coarseSand ? '#003366' : '#cbd5e1') + ';border-radius:6px;font-size:12px;font-weight:700;color:#0f172a;">' +
+          '<input type="checkbox" ' + (sFeeCfg.categories.coarseSand ? 'checked' : '') + ' onchange="window.toggleSFeeCategory(\'coarseSand\', this.checked)" style="width:16px;height:16px;cursor:pointer;">' +
+          '<span>🏖️ Coarse Sand (लाल / सोन बालू)</span>' +
+        '</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:8px 12px;border:1.5px solid ' + (sFeeCfg.categories.localSand ? '#003366' : '#cbd5e1') + ';border-radius:6px;font-size:12px;font-weight:700;color:#0f172a;">' +
+          '<input type="checkbox" ' + (sFeeCfg.categories.localSand ? 'checked' : '') + ' onchange="window.toggleSFeeCategory(\'localSand\', this.checked)" style="width:16px;height:16px;cursor:pointer;">' +
+          '<span>🏜️ Local Sand (सफेद / नदी बालू)</span>' +
+        '</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:8px 12px;border:1.5px solid ' + (sFeeCfg.categories.earth ? '#003366' : '#cbd5e1') + ';border-radius:6px;font-size:12px;font-weight:700;color:#0f172a;">' +
+          '<input type="checkbox" ' + (sFeeCfg.categories.earth ? 'checked' : '') + ' onchange="window.toggleSFeeCategory(\'earth\', this.checked)" style="width:16px;height:16px;cursor:pointer;">' +
+          '<span>🚜 Earth Work / Soil (साधारण मिट्टी)</span>' +
+        '</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:8px 12px;border:1.5px solid ' + (sFeeCfg.categories.bricks ? '#003366' : '#cbd5e1') + ';border-radius:6px;font-size:12px;font-weight:700;color:#0f172a;">' +
+          '<input type="checkbox" ' + (sFeeCfg.categories.bricks ? 'checked' : '') + ' onchange="window.toggleSFeeCategory(\'bricks\', this.checked)" style="width:16px;height:16px;cursor:pointer;">' +
+          '<span>🧱 Bricks (ईंट / ईंट रोड़ा)</span>' +
+        '</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:8px 12px;border:1.5px solid ' + (sFeeCfg.categories.cement ? '#003366' : '#cbd5e1') + ';border-radius:6px;font-size:12px;font-weight:700;color:#0f172a;">' +
+          '<input type="checkbox" ' + (sFeeCfg.categories.cement ? 'checked' : '') + ' onchange="window.toggleSFeeCategory(\'cement\', this.checked)" style="width:16px;height:16px;cursor:pointer;">' +
+          '<span>🏗️ Cement (सीमेंट' + (sFeeCfg.categories.cement ? ' - Active' : ' - Default Exempt') + ')</span>' +
+        '</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:8px 12px;border:1.5px solid ' + (sFeeCfg.categories.bitumen ? '#003366' : '#cbd5e1') + ';border-radius:6px;font-size:12px;font-weight:700;color:#0f172a;">' +
+          '<input type="checkbox" ' + (sFeeCfg.categories.bitumen ? 'checked' : '') + ' onchange="window.toggleSFeeCategory(\'bitumen\', this.checked)" style="width:16px;height:16px;cursor:pointer;">' +
+          '<span>🛢️ Bitumen (तारकोल / इमल्शन' + (sFeeCfg.categories.bitumen ? ' - Active' : ' - Default Qty Only') + ')</span>' +
+        '</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:8px 12px;border:1.5px solid ' + (sFeeCfg.categories.otherMinerals ? '#003366' : '#cbd5e1') + ';border-radius:6px;font-size:12px;font-weight:700;color:#0f172a;">' +
+          '<input type="checkbox" ' + (sFeeCfg.categories.otherMinerals ? 'checked' : '') + ' onchange="window.toggleSFeeCategory(\'otherMinerals\', this.checked)" style="width:16px;height:16px;cursor:pointer;">' +
+          '<span>🪨 Other Minerals (Filler, Screening)</span>' +
+        '</label>' +
+      '</div>' +
     '</div>';
 
     // Clean Printable Statement Container (Official PWD Design)
@@ -12761,12 +12971,13 @@ div.scroll:has(table.btc-excel-table) {
           '<thead style="background:#f1f5f9;border-bottom:2px solid #0f172a;color:#0f172a;">' +
             '<tr>' +
               '<th style="width:35px;text-align:center;padding:8px 4px;border:1px solid #cbd5e1;">#</th>' +
-              '<th style="width:175px;text-align:left;padding:8px 10px;border:1px solid #cbd5e1;">Item (Short Name)</th>' +
-              '<th style="width:115px;text-align:right;padding:8px 8px;border:1px solid #cbd5e1;">Item Qty</th>' +
+              '<th style="width:165px;text-align:left;padding:8px 10px;border:1px solid #cbd5e1;">Item (Short Name)</th>' +
+              '<th style="width:105px;text-align:right;padding:8px 8px;border:1px solid #cbd5e1;">Item Qty</th>' +
               '<th style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;">Material Type</th>' +
-              '<th style="width:125px;text-align:right;padding:8px 8px;border:1px solid #cbd5e1;">Material Qty</th>' +
-              '<th style="width:105px;text-align:right;padding:8px 8px;border:1px solid #cbd5e1;">Rate (₹)</th>' +
-              '<th style="width:125px;text-align:right;padding:8px 10px;border:1px solid #cbd5e1;">Amount (₹)</th>' +
+              '<th style="width:115px;text-align:right;padding:8px 8px;border:1px solid #cbd5e1;">Material Qty</th>' +
+              '<th style="width:100px;text-align:right;padding:8px 8px;border:1px solid #cbd5e1;">Rate (₹)</th>' +
+              '<th style="width:115px;text-align:right;padding:8px 10px;border:1px solid #cbd5e1;">Amount (₹)</th>' +
+              '<th style="width:105px;text-align:center;padding:8px 6px;border:1px solid #cbd5e1;">S.Fee Status</th>' +
             '</tr>' +
           '</thead>' +
           '<tbody>';
@@ -12783,7 +12994,7 @@ div.scroll:has(table.btc-excel-table) {
             '<td style="text-align:center;color:#64748b;font-weight:700;padding:8px 4px;border:1px solid #e2e8f0;">' + rowCounter + '</td>' +
             '<td style="font-weight:750;color:#0f172a;padding:8px 10px;border:1px solid #e2e8f0;">' + h(item.shortName || item.name) + '</td>' +
             '<td style="text-align:right;font-weight:700;color:#0f172a;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + item.executedQty.toFixed(3) + ' <span style="color:#64748b;font-size:10.5px;">' + h(item.unit) + '</span></td>' +
-            '<td style="padding:8px 10px;border:1px solid #e2e8f0;color:#64748b;" colspan="4">No minor mineral consumed</td>' +
+            '<td style="padding:8px 10px;border:1px solid #e2e8f0;color:#64748b;" colspan="5">No material consumed</td>' +
           '</tr>';
           return;
         }
@@ -12791,10 +13002,15 @@ div.scroll:has(table.btc-excel-table) {
         mats.forEach(function(m, mIdx){
           const isFirst = (mIdx === 0);
           const isBit = m.isBitumen;
+          const isSFee = isMaterialSFeeApplicable(m.mat, road.code);
           const unit = isBit ? 'MT' : (m.unit || 'Cum');
           const qtyVal = isBit ? (m.qty / 1000) : m.qty;
           const rateDisplay = isBit ? '<span style="color:#94a3b8;font-size:10.5px;">— (Qty Only)</span>' : ('₹ ' + fmtInr(m.rate));
           const amtDisplay = isBit ? '<span style="color:#94a3b8;font-size:10.5px;">—</span>' : ('₹ ' + fmtInr(m.amount));
+
+          const sFeeBadge = isSFee ?
+            '<span style="background:#ecfdf5;color:#047857;padding:2px 6px;border-radius:4px;font-weight:750;font-size:10.5px;border:1px solid #a7f3d0;">✔ S.Fee @ 10%</span>' :
+            '<span style="background:#f1f5f9;color:#64748b;padding:2px 6px;border-radius:4px;font-weight:600;font-size:10.5px;border:1px solid #cbd5e1;">Exempt</span>';
 
           html += '<tr style="border-bottom:1px solid #e2e8f0;background:' + rowBg + ';">';
           if(isFirst){
@@ -12807,6 +13023,7 @@ div.scroll:has(table.btc-excel-table) {
             '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#92400e' : '#1e40af') + ';padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + qtyVal.toFixed(3) + ' <span style="font-size:10px;color:#64748b;">' + unit + '</span></td>' +
             '<td style="text-align:right;color:#475569;font-weight:700;padding:8px 8px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + rateDisplay + '</td>' +
             '<td style="text-align:right;font-weight:800;color:' + (isBit ? '#94a3b8' : '#15803d') + ';padding:8px 10px;border:1px solid #e2e8f0;font-variant-numeric:tabular-nums;">' + amtDisplay + '</td>' +
+            '<td style="text-align:center;padding:8px 6px;border:1px solid #e2e8f0;">' + sFeeBadge + '</td>' +
           '</tr>';
         });
       });
@@ -12815,30 +13032,35 @@ div.scroll:has(table.btc-excel-table) {
       html += '</tbody>' +
         '<tfoot style="border-top:2px solid #0f172a;">' +
           '<tr style="background:#f8fafc;font-weight:800;">' +
-            '<td colspan="6" style="text-align:right;padding:10px 14px;font-size:12.5px;color:#334155;border:1px solid #cbd5e1;">' +
-              'Total Material Royalty Base Amount (कुल सामग्री आधार राशि):' +
+            '<td colspan="6" style="text-align:right;padding:10px 14px;font-size:12px;color:#334155;border:1px solid #cbd5e1;">' +
+              'Total Material Value (कुल सामग्री मूल्य):' +
             '</td>' +
-            '<td style="text-align:right;padding:10px 10px;font-size:13.5px;color:#0f172a;font-weight:900;border:1px solid #cbd5e1;font-variant-numeric:tabular-nums;">' +
-              '₹ ' + fmtInr(totalMinorMineralCost) +
+            '<td colspan="2" style="text-align:right;padding:10px 14px;font-size:13px;color:#0f172a;font-weight:800;border:1px solid #cbd5e1;font-variant-numeric:tabular-nums;">' +
+              '₹ ' + fmtInr(totalMaterialCost) +
+            '</td>' +
+          '</tr>' +
+          '<tr style="background:#f0fdf4;font-weight:800;">' +
+            '<td colspan="6" style="text-align:right;padding:10px 14px;font-size:12.5px;color:#166534;border:1px solid #cbd5e1;">' +
+              'S.Fee Applicable Royalty Base Amount (S.Fee लागू आधार राशि):' +
+            '</td>' +
+            '<td colspan="2" style="text-align:right;padding:10px 14px;font-size:13.5px;color:#15803d;font-weight:900;border:1px solid #cbd5e1;font-variant-numeric:tabular-nums;">' +
+              '₹ ' + fmtInr(totalSFeeBaseCost) +
             '</td>' +
           '</tr>' +
           '<tr style="background:#eff6ff;font-weight:900;border-top:1.5px solid #93c5fd;">' +
             '<td colspan="6" style="text-align:right;padding:11px 14px;font-size:13.5px;color:#1e40af;border:1px solid #93c5fd;">' +
               'Seigniorage Fee (S.Fee @ 10%) (स्वामित्व शुल्क / सेस @ 10%):' +
             '</td>' +
-            '<td style="text-align:right;padding:11px 10px;font-size:15px;color:#1d4ed8;font-weight:900;border:1px solid #93c5fd;font-variant-numeric:tabular-nums;">' +
+            '<td colspan="2" style="text-align:right;padding:11px 14px;font-size:15px;color:#1d4ed8;font-weight:900;border:1px solid #93c5fd;font-variant-numeric:tabular-nums;">' +
               '₹ ' + fmtInr(sFee) +
             '</td>' +
           '</tr>' +
         '</tfoot>' +
       '</table></div>';
 
-      html += '<div style="margin-top:6px;margin-bottom:24px;font-size:11.5px;color:#15803d;font-weight:700;display:flex;align-items:center;gap:6px;">' +
-        '<span>✔ S.Fee @ 10% (= ₹ ' + fmtInr(sFee) + ') is synced directly to BTC Form-35 Bill Deduction Statement.</span>' +
+      html += '<div style="margin-top:6px;margin-bottom:24px;font-size:12px;color:#15803d;font-weight:700;display:flex;align-items:center;gap:6px;">' +
+        '<span>✔ S.Fee @ 10% (= ₹ ' + fmtInr(sFee) + ') is calculated on selected materials and synced directly to BTC Form-35 Bill Deduction Statement (Section 3).</span>' +
       '</div>';
-
-      // Signature block removed as requested
-
     }
 
     html += '</div>'; // end btc-printable-statement
@@ -14558,6 +14780,11 @@ function renderStockRegister(){
         '<td style="text-align:center;padding:8px 5px;white-space:nowrap;vertical-align:top;">' +
           '<button type="button" class="btn-edit-mat" data-mat-id="' + h(mat.id) + '" style="border:none;background:transparent;color:#2563eb;font-weight:700;cursor:pointer;padding:3px 6px;">Edit</button>' +
           '<button type="button" class="btn-del-mat" data-mat-id="' + h(mat.id) + '" style="border:none;background:transparent;color:#dc2626;cursor:pointer;padding:3px 6px;font-weight:bold;" title="Delete Material">✕</button>' +
+          '<div style="margin-top:4px;">' +
+            '<button type="button" onclick="window.toggleMaterialSFee(this.dataset.matName, ' + (!isMaterialSFeeApplicable(mat.name, road.code)) + ')" data-mat-name="' + h(mat.name) + '" style="background:' + (isMaterialSFeeApplicable(mat.name, road.code) ? '#dcfce7' : '#f1f5f9') + ';color:' + (isMaterialSFeeApplicable(mat.name, road.code) ? '#15803d' : '#64748b') + ';border:1px solid ' + (isMaterialSFeeApplicable(mat.name, road.code) ? '#86efac' : '#cbd5e1') + ';padding:2px 6px;border-radius:4px;font-size:10px;font-weight:750;cursor:pointer;" title="Click to toggle S.Fee calculation for this material">' +
+              (isMaterialSFeeApplicable(mat.name, road.code) ? '✔ S.Fee Active' : '✖ S.Fee Exempt') +
+            '</button>' +
+          '</div>' +
         '</td>' +
       '</tr>';
     });
