@@ -9832,15 +9832,19 @@ window.deleteMasterBill = function(billId, projectCode){
           const raw = localStorage.getItem(rk);
           if(!raw) return;
           const st = JSON.parse(raw);
-          if(st && Array.isArray(st.bill) && (rk !== 'btc25_bill_v2' || String(st.roadProject) === String(projectCode))){
-            st.bill = [];
+          if(st && (rk !== 'btc25_bill_v2' || String(st.roadProject) === String(projectCode))){
+            if(Array.isArray(st.bill)) st.bill = [];
+            if(st.billStages && typeof st.billStages === 'object') st.billStages = {};
+            if(Array.isArray(st.bills)) st.bills = [];
             localStorage.setItem(rk, JSON.stringify(st));
           }
         });
         if(window.state && String(window.state.roadProject) === String(projectCode)){
           window.state.bill = [];
+          if(window.state.billStages) window.state.billStages = {};
         }
         if(typeof window.btcSetDirtyState === 'function') window.btcSetDirtyState(true);
+        if(window.mbBackend && typeof window.mbBackend.flush === 'function') window.mbBackend.flush();
       }
     } catch(e){}
     if(typeof window.renderReports === 'function') window.renderReports('bill');
