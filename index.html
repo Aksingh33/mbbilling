@@ -3721,6 +3721,19 @@ body {
 #btcFixedBillActions .btc-menu-btn.primary:hover {
   background: #0b427b !important;
 }
+/* Prevent Scheme badge overlapping Contractor column in Projects table */
+.btc-module-table td {
+  overflow: hidden;
+  vertical-align: middle;
+}
+.btc-module-table td span[style*="border-radius"] {
+  max-width: 105px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+}
 </style>
 </head><body>
 <!-- WAITING OVERLAY -->
