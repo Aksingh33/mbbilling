@@ -13534,7 +13534,6 @@ function renderStockRegister(){
           '</select>' +
         '</div>' +
         '<div style="font-size:12px;color:#64748b;">' +
-          'Active Project Road: <b style="color:#0f172a;">' + h(road.name) + ' <span class="no-print">(' + h(road.code) + ')</span></b>' +
         '</div>' +
       '</div>' +
 
@@ -14386,17 +14385,14 @@ function renderStockRegister(){
     const stock = getStockRegister();
     const todayStr = new Date().toISOString().slice(0, 10);
 
-    const todayChallans = stock.challans.filter(function(ch){
-      const cMatch = String(ch.contractor||'').trim().toLowerCase() === curContractor.trim().toLowerCase();
-      if(!cMatch) return false;
-      const isToday = ch.date === todayStr;
-      const isBatch = window.__currentChallanBatchIds && window.__currentChallanBatchIds.includes(ch.id);
-      return isToday || isBatch;
-    });
-
-    const allChallans = stock.challans.filter(function(ch){
+    const contractorChallans = stock.challans.filter(function(ch){
       return String(ch.contractor||'').trim().toLowerCase() === curContractor.trim().toLowerCase();
     });
+    const projectChallans = stock.challans.filter(function(ch){
+      return String(ch.projectCode||ch.project||'').trim() === String(road.code||'').trim();
+    });
+    const todayChallans = projectChallans;
+    const allChallans = contractorChallans;
 
     modal.innerHTML = '<div class="btc-modal" style="max-width:520px;width:95%;background:#fff;border-radius:12px;padding:22px;box-shadow:0 25px 60px -15px rgba(0,0,0,0.35);border:1px solid #cbd5e1;position:relative;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1.5px solid #e2e8f0;padding-bottom:10px;">' +
