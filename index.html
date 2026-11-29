@@ -1122,25 +1122,25 @@ var mbPersist;
   const settings = document.getElementById('btcModules');
   if(settings) new MutationObserver(paint).observe(settings, { childList: true });
 
-  // Only sync when local data has actually changed (no background auto-refresh)
+  // Only sync when local user has actually edited data (prevents stale Browser B from overwriting Browser A)
   setInterval(() => {
     if(!token || busy || document.visibilityState === 'hidden') return;
-    if(dirty()) flush();
+    if(dirty() && window.__hasUserEditedLocally) flush();
   }, 45000);
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && !busy && token) {
-      if(dirty()) flush();
+      if(dirty() && window.__hasUserEditedLocally) flush();
       else connect(true);
     }
   });
   window.addEventListener('focus', () => {
-    if (!busy && token && dirty()) {
+    if (!busy && token && dirty() && window.__hasUserEditedLocally) {
       flush();
     }
   });
   window.addEventListener('pagehide', () => {
-    if (token && dirty()) {
+    if (token && dirty() && window.__hasUserEditedLocally) {
       flush();
     }
   });
