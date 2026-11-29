@@ -6891,8 +6891,20 @@ function calcProjectMaintenanceStatus(podc, scheme, currentStatus, projectOrCode
  const clean = String(podc || '').trim();
  const hasDate = Boolean(clean && clean !== '—' && clean !== '-' && clean !== 'null' && clean !== 'undefined');
  if(!hasDate) return 'Ongoing';
+ // 5-Year DLP Rule: if completion date + 5 years >= today, it is Under Maintenance; after 5 years -> Out of DLP
+ let compDate = null;
+ const dmy = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+ const ymd = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+ if(dmy) compDate = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+ else if(ymd) compDate = new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+ if(compDate && !isNaN(compDate.getTime())){
+  const dlpEnd = new Date(compDate.getFullYear() + 5, compDate.getMonth(), compDate.getDate());
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return (today <= dlpEnd) ? 'Under Maintenance' : 'Out of DLP';
+ }
  if(currentStatus && currentStatus !== 'Completed') return currentStatus;
- return 'Completed';
+ return 'Under Maintenance';
 }
 window.calcProjectMaintenanceStatus=calcProjectMaintenanceStatus;
 
@@ -7423,7 +7435,18 @@ function overview(){
  return '<div class="btc-module-header"><div><h2>Expenses & Billing</h2></div><button class="btc-module-btn" data-module="bill">📝 Billing</button></div><div class="btc-module-grid">'+cards.map(([a,b,c])=>'<div class="btc-module-card"><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>').join('')+'</div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Expenses by Category</h3>'+(categories.length?'<div class="btc-bars">'+categories.map(([k,v])=>'<div class="btc-bar-item"><b>'+fmt(v)+'</b><div class="btc-bar" style="height:'+Math.max(3,Math.round(v/max*115))+'px"></div><span>'+h(k)+'</span></div>').join('')+'</div>':'<div class="btc-module-empty">Add expenses to display a chart</div>')+'</div><div class="btc-module-panel"><h3>Cash Flow</h3><p>Recorded inflow (received payments): <b>'+fmt(sum('payments','Received'))+'</b></p><p>Recorded expenses: <b>'+fmt(exp)+'</b></p><hr><p>Net: <b>'+fmt(sum('payments','Received')-exp)+'</b></p><p style="font-size:11px;color:#64748b">Based only on manually entered records, not bank transactions.</p></div></div><div class="btc-module-layout"><div class="btc-module-panel"><h3>Recent Contractor Bills</h3>'+smallTable('vendors')+'</div><div class="btc-module-panel"><h3>Pending Payments</h3>'+smallTable('payments',true)+'</div></div>';
 }
 function smallTable(k,pending=false){let r=records(k).filter(x=>!pending||x.status==='Pending').slice(-5).reverse();return r.length?'<div style="overflow:auto"><table class="btc-module-table"><thead><tr><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+r.map(x=>'<tr><td>'+h(x.name)+'</td><td>'+fmt(x.amount)+'</td><td>'+h(x.status)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="btc-module-empty">No records yet</div>'}
-function render(k){if(k==='stock'){if(typeof window.renderStockRegister==='function')window.renderStockRegister();return;}if(k==='materials_master'){if(typeof window.renderMaterialsMaster==='function')window.renderMaterialsMaster();return;}if(k==='challan_entry'){if(typeof window.renderChallanEntryModule==='function')window.renderChallanEntryModule();return;}if(k==='materials'){if(typeof renderMaterials==='function')renderMaterials();else if(typeof window.renderMaterials==='function')window.renderMaterials();return}if(k==='mb'){if(typeof renderMB==='function')renderMB();else if(typeof window.renderMB==='function')window.renderMB();return}if(k==='items'){renderProjectItems();return}if(k==='masteritems'){renderMasterItems();return}if(k==='aboutproject'){renderAboutProject();return}if(k==='dlp'){renderDLPView();return}if(k==='contractorprojects'){window.openContractorLedger();return}if(k==='contacts'){window.openContractorLedger();return}if(k==='vendors'){window.openBillWiseLedger();return}if(k==='overview'){shell.innerHTML='<div class="btc-billing-actions"><span>BTC Form-35 Bill</span><button type="button" id="btcBillingEdit">Edit Bill</button><button type="button" id="btcBillingPreview">Preview Bill</button><button type="button" id="btcBillingSave">Save Bill</button><button type="button" id="btcBillingPrint" class="primary">Print / Save PDF</button></div>'+overview();shell.querySelectorAll('[data-module]').forEach(x=>x.onclick=()=>show(x.dataset.module));document.getElementById('btcBillingEdit').onclick=()=>show('bill');document.getElementById('btcBillingPreview').onclick=()=>show('preview');document.getElementById('btcBillingSave').onclick=()=>{if(typeof openVerification==='function')openVerification('save');else window.save()};document.getElementById('btcBillingPrint').onclick=()=>window.printAndSave();return}if(k==='reports'){renderReports();return}if(k==='settings'){renderSettings();return}const d=definitions[k];if(!d)return;const arr=records(k);const columns=k==='projects'?[
+function render(k){if(k==='stock'){if(typeof window.renderStockRegister==='function')window.renderStockRegister();return;}if(k==='materials_master'){if(typeof window.renderMaterialsMaster==='function')window.renderMaterialsMaster();return;}if(k==='challan_entry'){if(typeof window.renderChallanEntryModule==='function')window.renderChallanEntryModule();return;}if(k==='materials'){if(typeof renderMaterials==='function')renderMaterials();else if(typeof window.renderMaterials==='function')window.renderMaterials();return}if(k==='mb'){if(typeof renderMB==='function')renderMB();else if(typeof window.renderMB==='function')window.renderMB();return}if(k==='items'){renderProjectItems();return}if(k==='masteritems'){renderMasterItems();return}if(k==='aboutproject'){renderAboutProject();return}if(k==='dlp'){renderDLPView();return}if(k==='contractorprojects'){window.openContractorLedger();return}if(k==='contacts'){window.openContractorLedger();return}if(k==='vendors'){window.openBillWiseLedger();return}if(k==='overview'){shell.innerHTML='<div class="btc-billing-actions"><span>BTC Form-35 Bill</span><button type="button" id="btcBillingEdit">Edit Bill</button><button type="button" id="btcBillingPreview">Preview Bill</button><button type="button" id="btcBillingSave">Save Bill</button><button type="button" id="btcBillingPrint" class="primary">Print / Save PDF</button></div>'+overview();shell.querySelectorAll('[data-module]').forEach(x=>x.onclick=()=>show(x.dataset.module));document.getElementById('btcBillingEdit').onclick=()=>show('bill');document.getElementById('btcBillingPreview').onclick=()=>show('preview');document.getElementById('btcBillingSave').onclick=()=>{if(typeof openVerification==='function')openVerification('save');else window.save()};document.getElementById('btcBillingPrint').onclick=()=>window.printAndSave();return}if(k==='reports'){renderReports();return}if(k==='settings'){renderSettings();return}const d=definitions[k];if(!d)return;let arr=records(k);
+if(k==='projects'){
+ const parseDt=s=>{
+  const str=String(s||'').trim();
+  const dmy=str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if(dmy) return new Date(Number(dmy[3]),Number(dmy[2])-1,Number(dmy[1])).getTime();
+  const ymd=str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if(ymd) return new Date(Number(ymd[1]),Number(ymd[2])-1,Number(ymd[3])).getTime();
+  return 0;
+ };
+ arr=[...arr].sort((a,b)=>(parseDt(b.podc||b.start)-parseDt(a.podc||a.start)));
+}const columns=k==='projects'?[
   ['name','Project Name','text'],
   ['block','Block','text'],
   ['code','Project ID','text'],
@@ -8652,7 +8675,12 @@ function openForm(k,id){
    }
   }
   if(recordKey==='projects'){
-   obj.status=calcProjectMaintenanceStatus(obj.podc,obj.scheme,obj.status);
+   const yrSum=[1,2,3,4,5,6].reduce((a,n)=>a+(Number(obj['maintValYr'+n])||0),0);
+   if(yrSum>0){
+    obj.maintValTotalLac=yrSum.toFixed(5);
+    obj.maintenanceAgrValue=String(Math.round(yrSum*100000));
+   }
+   obj.status=calcProjectMaintenanceStatus(obj.podc,obj.scheme,obj.status,obj);
    obj.pdocImportVersion='supaul-pdoc-20261101';
    if(e.target._mbGetProjectDocs)Object.assign(obj,e.target._mbGetProjectDocs());
 
