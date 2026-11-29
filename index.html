@@ -7644,10 +7644,12 @@ function upgradeItemCatalogue(){
   for(const item of db.items){const identity=itemIdentity(item);if(seen.has(identity)){const retained=seen.get(identity);retained.locked=retained.locked||item.locked;db.itemDuplicateArchive.push({...item,mergedInto:retained.id});changed=true}else{const canonical=canonicalItemName(item);if(canonical!==item.name){db.itemDuplicateArchive.push({...item,mergedInto:item.id,reason:'PDF description normalized'});item.name=canonical;}seen.set(identity,item);kept.push(item)}}
   db.items=kept;db.itemsIdentityVersion=3;changed=true;
  }
- if(changed)saveDB();
+ if(changed){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){}}
 }
-// Eagerly seed master items on startup (fixes incognito / empty-storage first load)
-try { upgradeItemCatalogue(); } catch(e) { console.warn('Eager upgradeItemCatalogue error:', e); }
+// Only seed eagerly if NOT connected to cloud (cloud connect() will seed only if remote is empty)
+if(!(window.mbBackend && typeof window.mbBackend.hasCloudToken === 'function' && window.mbBackend.hasCloudToken())){
+ try { upgradeItemCatalogue(); } catch(e) { console.warn('Eager upgradeItemCatalogue error:', e); }
+}
 function changeItemLocks(ids,locked){const chosen=new Set(ids);db.items.forEach(item=>{if(chosen.has(item.id))item.locked=locked});return saveDB()}
 function removeCatalogueItem(id){const item=db.items.find(x=>x.id===id);if(!item||item.locked)return false;db.itemTrash ||= [];db.itemTrash.push({...item,removedAt:new Date().toISOString()});db.items=db.items.filter(x=>x.id!==id);return saveDB()}
 function restoreRemovedItem(){const item=db.itemTrash?.at(-1);if(!item)return 'No removed item to restore.';if(db.items.some(x=>itemIdentity(x)===itemIdentity(item)))return 'This item already exists in the master.';const restored={...item};delete restored.removedAt;db.items.push(restored);db.itemTrash.pop();return saveDB()?'Item restored.':'Unable to save item.'}
