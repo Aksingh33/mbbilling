@@ -4360,6 +4360,12 @@ function switchBillStage(type,stage,maintenanceType,period){
  }
  state.billType=type;state.constructionStage=String(stage||1);state.maintenanceType=maintenanceType||'quarter';state.maintenanceNumber=Number(period||1);state._activeBillKey=nextKey;
  if(type==='maintenance'){
+  const pd=String(state.details?.completion||'').trim();
+  if(!pd||pd==='—'||pd==='-'){
+   if(typeof window.btcShowSmallPopup==='function') window.btcShowSmallPopup('Maintenance Bill Rule: Maintenance bill can only be created after Actual Date of Completion (PDOC) is recorded.');
+  }
+ }
+ if(type==='maintenance'){
    let mRow = state.bill.find(r => r.id === 'auto-maintenance');
    if(!mRow || !mRow.userManuallyChangedQty || !mRow.qty || num(mRow.qty) === 0){
      state.bill = [{id:'auto-maintenance', qty:'1', currentExpression:'1', previousQty:0, quantityVersion:1, quantityInvalid:false}];
