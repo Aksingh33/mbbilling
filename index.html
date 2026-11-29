@@ -1129,8 +1129,9 @@ var mbPersist;
   }, 45000);
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !busy && token && dirty()) {
-      flush();
+    if (document.visibilityState === 'visible' && !busy && token) {
+      if(dirty()) flush();
+      else connect(true);
     }
   });
   window.addEventListener('focus', () => {
