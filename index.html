@@ -3736,6 +3736,16 @@ body {
   display: inline-block;
   vertical-align: middle;
 }
+/* High-visibility row hover highlight in Bill Form & tables */
+.entry table tbody tr:hover,
+#billBody tr:hover {
+  background: #dbeafe !important;
+  box-shadow: inset 4px 0 0 #1d4ed8, inset 0 1px 0 #93c5fd, inset 0 -1px 0 #93c5fd !important;
+}
+.entry table tbody tr:hover td,
+#billBody tr:hover td {
+  background: transparent !important;
+}
 </style>
 </head><body>
 <!-- WAITING OVERLAY -->
