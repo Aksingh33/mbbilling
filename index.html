@@ -9818,7 +9818,22 @@ window.renderDLPView = renderDLPView;
     if(typeof window.show === 'function') window.show('bill');
   };
 
-  window.btcShowCumHover = function(el, idx){
+  window.btcSelectBillItemByName = function(rowIdx, val){
+  const q = String(val || '').trim().toLowerCase();
+  if(!q) return;
+  const masters = (typeof state !== 'undefined' && Array.isArray(state.master)) ? state.master : [];
+  const match = masters.find(x => {
+    const s = String(x.shortName || (typeof itemShortName === 'function' ? itemShortName(x) : '') || x.name || '').trim().toLowerCase();
+    return s === q || String(x.name || '').trim().toLowerCase() === q;
+  }) || masters.find(x => {
+    const s = String(x.shortName || x.name || '').trim().toLowerCase();
+    return s.includes(q);
+  });
+  if(match && typeof billChange === 'function'){
+    billChange(rowIdx, 'id', match.id);
+  }
+};
+window.btcShowCumHover = function(el, idx){
   try {
     let tip = document.getElementById('btcCumHoverTip');
     if(!tip){
