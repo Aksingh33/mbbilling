@@ -4527,13 +4527,13 @@ function renderBill(){
      </div>
     </td>
     <td class="bill-item-cell excel-item-cell" style="padding:1px 4px;">
-     <select aria-label="Item ${i+1} description" onchange="billChange(${i},'id',this.value)" onkeydown="handleBillCellKeyNav(event,${i},this)" class="excel-item-select" title="${esc(m?.name||'')}" style="height:24px;line-height:24px;padding:0 6px;">
-      <option value="">-- Select Item --</option>
+     <input type="text" list="btcBillMasterDatalist_${i}" aria-label="Item ${i+1} description" value="${esc(m ? (m.shortName || (typeof itemShortName==='function'?itemShortName(m):'') || m.name) : '')}" placeholder="-- Search / Select Item --" onchange="window.btcSelectBillItemByName(${i},this.value)" onkeydown="handleBillCellKeyNav(event,${i},this)" class="excel-item-select" title="${esc(m?.name||'')}" style="height:24px;line-height:24px;padding:0 6px;width:100%;border:1px solid #cbd5e1;border-radius:4px;font-size:12px;">
+     <datalist id="btcBillMasterDatalist_${i}">
       ${availableMasters.map(x=>{
         const optShort = x.shortName || (typeof itemShortName === 'function' ? itemShortName(x) : '') || x.name;
-        return `<option title="${esc(x.name)}" value="${esc(x.id)}" ${x.id===row.id?'selected':''}>${esc(optShort)}</option>`;
+        return `<option value="${esc(optShort)}"></option>`;
       }).join('')}
-     </select>
+     </datalist>
     </td>
     <td style="text-align:center;font-weight:600;font-size:11.5px;padding:1px 4px;color:#334155;">${esc(m?.unit||'')}</td>
     ${qtyCellsHtml}
