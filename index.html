@@ -4505,9 +4505,10 @@ function renderBill(){
     </td>`;
   }
 
-  return `<tr class="${exceeded?'over-boq':''}" data-row-idx="${i}" style="height:30px;">
+  return `<tr class="${exceeded?'over-boq':''}" data-row-idx="${i}" draggable="true" ondragstart="window._btcDragSrc=${i};this.style.opacity='0.5'" ondragend="this.style.opacity='1';window._btcDragSrc=undefined" ondragover="event.preventDefault();this.style.outline='2px dashed #1d4ed8'" ondragleave="this.style.outline=''" ondrop="event.preventDefault();this.style.outline='';if(window._btcDragSrc!==undefined&&window._btcDragSrc!==${i}){moveBillTo(window._btcDragSrc,${i+1});window._btcDragSrc=undefined;}" style="height:30px;cursor:grab;">
     <td class="bill-order excel-sl" style="text-align:center;padding:1px 2px;white-space:nowrap;">
      <div style="display:inline-flex;align-items:center;justify-content:center;gap:2px;">
+      <span title="Drag row to reorder" style="color:#94a3b8;font-size:11px;cursor:grab;user-select:none;">⋮⋮</span>
       <span style="font-weight:700;color:#475569;font-size:11px;">${i+1}</span>
       <div class="bill-order-buttons" style="display:inline-flex;flex-direction:row;gap:1px;margin-left:2px;">
        <button type="button" onclick="moveBillTo(${i},${i})" ${i===0?'disabled':''} aria-label="Move item up" title="Move item up (Alt+↑)" style="border:0;background:transparent;cursor:pointer;padding:0;font-size:9px;line-height:1;color:#94a3b8;">▲</button>
