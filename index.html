@@ -4527,7 +4527,7 @@ function renderBill(){
      </div>
     </td>
     <td class="bill-item-cell excel-item-cell" style="padding:1px 4px;">
-     <input type="text" list="btcBillMasterDatalist_${i}" aria-label="Item ${i+1} description" value="${esc(m ? (m.shortName || (typeof itemShortName==='function'?itemShortName(m):'') || m.name) : '')}" placeholder="-- Search / Select Item --" onchange="window.btcSelectBillItemByName(${i},this.value)" onkeydown="handleBillCellKeyNav(event,${i},this)" class="excel-item-select" title="${esc(m?.name||'')}" style="height:24px;line-height:24px;padding:0 6px;width:100%;border:1px solid #cbd5e1;border-radius:4px;font-size:12px;">
+     <input type="text" list="btcBillMasterDatalist_${i}" aria-label="Item ${i+1} description" value="${esc(m ? (m.shortName || (typeof itemShortName==='function'?itemShortName(m):'') || m.name) : '')}" placeholder="-- Search / Select Item --" onfocus="this.dataset.prev=this.value;this.value='';" onblur="if(!this.value&&this.dataset.prev)this.value=this.dataset.prev;" onchange="window.btcSelectBillItemByName(${i},this.value)" onkeydown="handleBillCellKeyNav(event,${i},this)" class="excel-item-select" title="${esc(m?.name||'')}" style="height:24px;line-height:24px;padding:0 6px;width:100%;border:1px solid #cbd5e1;border-radius:4px;font-size:12px;">
      <datalist id="btcBillMasterDatalist_${i}">
       ${availableMasters.map(x=>{
         const rawShort = x.shortName || (typeof itemShortName === 'function' ? itemShortName(x) : '') || x.name || '';
