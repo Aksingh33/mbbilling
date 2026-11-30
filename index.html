@@ -5028,6 +5028,7 @@ function btcSyncBOQWithBill(targetState){
 window.btcSyncBOQWithBill = btcSyncBOQWithBill;
 
 function mergeBOQItems(){
+  try { if(localStorage.getItem('btc_cleared_boq_all')==='1' || state._boqCleared) return; } catch(e){}
   const items = BOQ_ROAD_MASTERS[String(state.roadProject||'')];
   if(items && Array.isArray(items)){
     if(!Array.isArray(state.master)) state.master = [];
@@ -10714,7 +10715,8 @@ document.getElementById('btcResetWorkData').onclick=()=>{
     localStorage.removeItem(k);
    }
   });
-  if(window.state){ window.state.master=[]; window.state.bill=[]; window.state.billStages={}; }
+  localStorage.setItem('btc_cleared_boq_all','1');
+  if(window.state){ window.state.master=[]; window.state.bill=[]; window.state.billStages={}; window.state._boqCleared=true; }
   if(window.mbBackend && typeof window.mbBackend.flush==='function') window.mbBackend.flush();
   alert('All Project Items and Bill Ledger cleared! Master Items are safe.');
   location.reload();
